@@ -10,10 +10,10 @@ trailsRouter.get("/", async (_req, res) => {
         t.id,
         t.name,
         t.location,
-        t.distance_km,
-        t.duration_minutes,
+        t.distance_km AS "distanceKm",
+        t.duration_minutes AS "durationMinutes",
         dl.label AS difficulty,
-        t.created_at
+        t.created_at AS "createdAt"
       FROM trails t
       JOIN difficulty_levels dl ON dl.id = t.difficulty_id
       ORDER BY t.created_at DESC
@@ -30,21 +30,30 @@ trailsRouter.get("/", async (_req, res) => {
 
 trailsRouter.post("/", async (req, res) => {
   const {
+    userId,
     user_id,
     name,
     location,
+    difficultyId,
     difficulty_id,
+    distanceKm,
     distance_km,
+    durationMinutes,
     duration_minutes,
     description,
   } = req.body;
 
+  const resolvedUserId = userId ?? user_id ?? null;
+  const resolvedDifficultyId = difficultyId ?? difficulty_id;
+  const resolvedDistanceKm = distanceKm ?? distance_km;
+  const resolvedDurationMinutes = durationMinutes ?? duration_minutes;
+
   if (
     !name ||
     !location ||
-    !difficulty_id ||
-    distance_km === undefined ||
-    duration_minutes === undefined
+    !resolvedDifficultyId ||
+    resolvedDistanceKm === undefined ||
+    resolvedDurationMinutes === undefined
   ) {
     return res.status(400).json({
       message: "Missing required fields",
@@ -67,12 +76,12 @@ trailsRouter.post("/", async (req, res) => {
         RETURNING id, user_id, name, location, difficulty_id, distance_km, duration_minutes, description, created_at
       `,
       [
-        user_id ?? null,
+        resolvedUserId,
         name,
         location,
-        difficulty_id,
-        distance_km,
-        duration_minutes,
+        resolvedDifficultyId,
+        resolvedDistanceKm,
+        resolvedDurationMinutes,
         description ?? null,
       ]
     );
@@ -88,10 +97,10 @@ trailsRouter.post("/", async (req, res) => {
       id: newTrail.id,
       name: newTrail.name,
       location: newTrail.location,
-      distance_km: newTrail.distance_km,
-      duration_minutes: newTrail.duration_minutes,
+      distanceKm: newTrail.distance_km,
+      durationMinutes: newTrail.duration_minutes,
       difficulty: difficultyResult.rows[0]?.label ?? null,
-      created_at: newTrail.created_at,
+      createdAt: newTrail.created_at,
     });
   } catch (error) {
     console.error("Failed to create trail:", error);
