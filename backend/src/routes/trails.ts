@@ -28,6 +28,68 @@ trailsRouter.get("/", async (_req, res) => {
   }
 });
 
+trailsRouter.get("/:id", async (req, res) => {
+  const trailId = Number(req.params.id);
+
+  if (!Number.isInteger(trailId) || trailId <= 0) {
+    return res.status(400).json({
+      message: "Invalid trail id",
+    });
+  }
+
+  try {
+    const trailResult = await pool.query(
+      `
+        SELECT
+          t.id,
+          t.name,
+          t.location,
+          t.distance_km AS "distanceKm",
+          t.duration_minutes AS "durationMinutes",
+          dl.label AS difficulty,
+          t.description,
+          t.created_at AS "createdAt"
+        FROM trails t
+        JOIN difficulty_levels dl ON dl.id = t.difficulty_id
+        WHERE t.id = $1
+      `,
+      [trailId]
+    );
+
+    if (trailResult.rowCount === 0) {
+      return res.status(404).json({
+        message: "Trail not found",
+      });
+    }
+
+    const commentsResult = await pool.query(
+      `
+        SELECT
+          c.id,
+          u.username AS author,
+          c.content,
+          c.created_at AS "createdAt"
+        FROM comments c
+        JOIN users u ON u.id = c.user_id
+        WHERE c.trail_id = $1
+        ORDER BY c.created_at DESC
+      `,
+      [trailId]
+    );
+
+    res.json({
+      ...trailResult.rows[0],
+      description: trailResult.rows[0].description ?? "",
+      comments: commentsResult.rows,
+    });
+  } catch (error) {
+    console.error("Failed to fetch trail details:", error);
+    res.status(500).json({
+      message: "Failed to fetch trail details",
+    });
+  }
+});
+
 trailsRouter.post("/", async (req, res) => {
   const {
     userId,

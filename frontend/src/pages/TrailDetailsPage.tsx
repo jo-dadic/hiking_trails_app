@@ -5,58 +5,89 @@ import {
   LeftOutlined,
   LineOutlined,
 } from "@ant-design/icons";
-import { Alert, Button, Card, Space, Tag, Typography } from "antd";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { Alert, Button, Card, Flex, Space, Spin, Tag, Typography } from "antd";
+import { Link, useParams } from "react-router-dom";
+import { fetchTrailDetails } from "../api/trails";
 import TrailCommentsSection from "../components/TrailCommentsSection";
 import { getDifficultyStyle } from "../helpers/difficulty";
-import { getMockTrailDetails } from "../mocks/trailDetails";
-import type { Trail } from "../types/trail";
+import type { TrailDetails } from "../types/trail";
 
 const { Paragraph, Text, Title } = Typography;
 const formatDate = (value: string): string => new Date(value).toLocaleDateString();
 
 const TrailDetailsPage = () => {
   const { id } = useParams();
-  const location = useLocation();
-  const trail = location.state?.trail as Trail | undefined;
+  const trailId = Number(id);
 
-  if (!trail || trail.id !== Number(id)) {
+  const {
+    data: trailDetails,
+    isLoading,
+    isError,
+    error,
+  } = useQuery<TrailDetails, Error>({
+    queryKey: ["trail-details", trailId],
+    queryFn: () => fetchTrailDetails(trailId),
+    enabled: Number.isInteger(trailId) && trailId > 0,
+  });
+
+  if (!Number.isInteger(trailId) || trailId <= 0) {
     return (
-      <div className='page-card'>
+      <div className="page-card">
         <Alert
-          title='Trail details unavailable'
-          description='Open this page by clicking a trail card from the All Trails page.'
-          type='warning'
+          title="Invalid trail"
+          description="The trail ID in the URL is not valid."
+          type="warning"
           showIcon
         />
       </div>
     );
   }
 
-  const trailDetails = getMockTrailDetails(trail);
+  if (isLoading) {
+    return (
+      <Flex className="page-card trails-page-state" justify="center" align="center">
+        <Spin size="large" />
+      </Flex>
+    );
+  }
+
+  if (isError || !trailDetails) {
+    return (
+      <div className="page-card">
+        <Alert
+          title="Could not load trail details"
+          description={error?.message ?? "Unknown error"}
+          type="error"
+          showIcon
+        />
+      </div>
+    );
+  }
+
   const difficultyStyle = getDifficultyStyle(trailDetails.difficulty);
 
   return (
-    <div className='trail-details-layout'>
-      <Card className='page-card trail-details-card'>
+    <div className="trail-details-layout">
+      <Card className="page-card trail-details-card">
         <Space
-          orientation='vertical'
-          size='large'
-          className='trail-details-content'
+          direction="vertical"
+          size="large"
+          className="trail-details-content"
         >
-          <Button type='link' className='trail-back-button'>
-            <Link to='/'>
+          <Button type="link" className="trail-back-button">
+            <Link to="/">
               <LeftOutlined /> Back to all trails
             </Link>
           </Button>
 
-          <div className='trail-details-header'>
+          <div className="trail-details-header">
             <div>
-              <Title level={2} className='trail-details-title'>
+              <Title level={2} className="trail-details-title">
                 {trailDetails.name}
               </Title>
               <Text
-                className='trail-card-difficulty'
+                className="trail-card-difficulty"
                 style={{ color: difficultyStyle.textColor }}
               >
                 Difficulty: {trailDetails.difficulty}
@@ -67,28 +98,28 @@ const TrailDetailsPage = () => {
             </Tag>
           </div>
 
-          <div className='trail-details-meta'>
+          <div className="trail-details-meta">
             <Text>
-              <EnvironmentOutlined className='trail-card-icon' />
+              <EnvironmentOutlined className="trail-card-icon" />
               {trailDetails.location}
             </Text>
             <Text>
-              <ClockCircleOutlined className='trail-card-icon' />
+              <ClockCircleOutlined className="trail-card-icon" />
               {trailDetails.durationMinutes} min
             </Text>
             <Text>
-              <LineOutlined className='trail-card-icon' />
+              <LineOutlined className="trail-card-icon" />
               {trailDetails.distanceKm} km
             </Text>
             <Text>
-              <CalendarOutlined className='trail-card-icon' />
+              <CalendarOutlined className="trail-card-icon" />
               Added on {formatDate(trailDetails.createdAt)}
             </Text>
           </div>
 
           <div>
             <Title level={4}>Description</Title>
-            <Paragraph className='trail-details-description'>
+            <Paragraph className="trail-details-description">
               {trailDetails.description}
             </Paragraph>
           </div>

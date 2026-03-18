@@ -7,3 +7,15 @@ export interface Trail {
   difficulty: string;
   createdAt: string;
 }
+
+export interface TrailComment {
+  id: number;
+  author: string;
+  content: string;
+  createdAt: string;
+}
+
+export interface TrailDetails extends Trail {
+  description: string;
+  comments: TrailComment[];
+}
