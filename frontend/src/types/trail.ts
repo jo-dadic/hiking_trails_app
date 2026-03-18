@@ -1,3 +1,5 @@
+import type { TrailComment } from "./comment";
+
 export interface Trail {
   id: number;
   name: string;
@@ -12,19 +14,6 @@ export interface DifficultyLevel {
   id: number;
   code: string;
   label: string;
-}
-
-export interface AuthUser {
-  id: number;
-  username: string;
-  email: string;
-}
-
-export interface TrailComment {
-  id: number;
-  author: string;
-  content: string;
-  createdAt: string;
 }
 
 export interface TrailDetails extends Trail {

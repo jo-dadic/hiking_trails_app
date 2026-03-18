@@ -5,7 +5,7 @@ import {
   LineOutlined,
 } from "@ant-design/icons";
 import { Card, Tag, Typography } from "antd";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { getDifficultyStyle } from "../helpers/difficulty";
 import type { Trail } from "../types/trail";
 
@@ -18,11 +18,16 @@ interface TrailCardProps {
 const formatCreatedAt = (value: string): string => new Date(value).toLocaleDateString();
 
 const TrailCard = ({ trail }: TrailCardProps) => {
+  const location = useLocation();
   const difficultyStyle = getDifficultyStyle(trail.difficulty);
 
   return (
     <Card className="trail-card" hoverable>
-      <Link to={`/trails/${trail.id}`} state={{ trail }} className="trail-card-link">
+      <Link
+        to={`/trails/${trail.id}`}
+        state={{ fromSearch: location.search }}
+        className="trail-card-link"
+      >
       <div className="trail-card-content">
         <div className="trail-card-header">
           <Title level={4} className="trail-card-title">

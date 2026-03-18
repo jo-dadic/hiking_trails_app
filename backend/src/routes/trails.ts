@@ -4,9 +4,42 @@ import { requireAuth, type AuthenticatedRequest } from "../middleware/requireAut
 
 const trailsRouter = Router();
 
-trailsRouter.get("/", async (_req, res) => {
+trailsRouter.get("/", async (req, res) => {
+  const difficulty = typeof req.query.difficulty === "string" ? req.query.difficulty : undefined;
+  const duration = typeof req.query.duration === "string" ? req.query.duration : undefined;
+  const distance = typeof req.query.distance === "string" ? req.query.distance : undefined;
+
+  const durationClauses: Record<string, string> = {
+    short: "t.duration_minutes <= 60",
+    medium: "t.duration_minutes > 60 AND t.duration_minutes <= 150",
+    long: "t.duration_minutes > 150",
+  };
+
+  const distanceClauses: Record<string, string> = {
+    short: "t.distance_km <= 5",
+    medium: "t.distance_km > 5 AND t.distance_km <= 15",
+    long: "t.distance_km > 15",
+  };
+
+  const whereClauses: string[] = [];
+  const queryParams: Array<string> = [];
+
+  if (difficulty) {
+    queryParams.push(difficulty.toLowerCase());
+    whereClauses.push(`LOWER(dl.code) = $${queryParams.length}`);
+  }
+
+  if (duration && durationClauses[duration]) {
+    whereClauses.push(durationClauses[duration]);
+  }
+
+  if (distance && distanceClauses[distance]) {
+    whereClauses.push(distanceClauses[distance]);
+  }
+
   try {
-    const result = await pool.query(`
+    const result = await pool.query(
+      `
       SELECT
         t.id,
         t.name,
@@ -17,8 +50,11 @@ trailsRouter.get("/", async (_req, res) => {
         t.created_at AS "createdAt"
       FROM trails t
       JOIN difficulty_levels dl ON dl.id = t.difficulty_id
+      ${whereClauses.length > 0 ? `WHERE ${whereClauses.join(" AND ")}` : ""}
       ORDER BY t.created_at DESC
-    `);
+    `,
+      queryParams
+    );
 
     res.json(result.rows);
   } catch (error) {

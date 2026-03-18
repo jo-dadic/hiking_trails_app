@@ -8,7 +8,7 @@ import {
 } from "@ant-design/icons";
 import { useQuery } from "@tanstack/react-query";
 import { Alert, Button, Card, Flex, Space, Spin, Tag, Typography } from "antd";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { fetchTrailDetails } from "../api/trails";
 import TrailCommentsSection from "../components/TrailCommentsSection";
 import { getDifficultyStyle } from "../helpers/difficulty";
@@ -19,7 +19,9 @@ const formatDate = (value: string): string => new Date(value).toLocaleDateString
 
 const TrailDetailsPage = () => {
   const { id } = useParams();
+  const location = useLocation();
   const trailId = Number(id);
+  const backSearch = typeof location.state?.fromSearch === "string" ? location.state.fromSearch : "";
 
   const {
     data: trailDetails,
@@ -77,7 +79,7 @@ const TrailDetailsPage = () => {
           className="trail-details-content"
         >
           <Button type="link" className="trail-back-button">
-            <Link to="/">
+            <Link to={`/${backSearch}`}>
               <LeftOutlined /> Back to all trails
             </Link>
           </Button>

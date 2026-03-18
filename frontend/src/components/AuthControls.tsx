@@ -2,7 +2,7 @@ import { LockOutlined, MailOutlined, UserOutlined } from "@ant-design/icons";
 import { useMutation } from "@tanstack/react-query";
 import { Alert, Avatar, Button, Form, Input, Modal, Space, Tabs, Typography } from "antd";
 import { useState } from "react";
-import { loginUser, registerUser } from "../api/trails";
+import { loginUser, registerUser } from "../api/auth";
 import { clearSession, persistSession, useAuthUser } from "../auth/session";
 
 const { Text } = Typography;

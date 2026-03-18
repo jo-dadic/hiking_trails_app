@@ -1,6 +1,6 @@
 import { MessageOutlined } from "@ant-design/icons";
 import { Avatar, Card, List, Space, Typography } from "antd";
-import type { TrailComment } from "../types/trail";
+import type { TrailComment } from "../types/comment";
 import AddCommentBox from "./AddCommentBox";
 
 const { Text, Title } = Typography;

@@ -50,13 +50,52 @@ body {
   border-bottom: none;
 }
 
+.app-menu.ant-menu-dark .ant-menu-item-selected,
+.app-menu.ant-menu-dark > .ant-menu-item-selected {
+  color: #182c25;
+  background: #c8d8a8;
+  font-weight: 600;
+}
+
+.app-menu.ant-menu-dark .ant-menu-item:hover,
+.app-menu.ant-menu-dark > .ant-menu-item:hover {
+  color: #182c25;
+  background: #d6e4b8;
+}
+
+.app-menu.ant-menu-dark .ant-menu-item-selected a,
+.app-menu.ant-menu-dark > .ant-menu-item-selected a,
+.app-menu.ant-menu-dark .ant-menu-item-selected a:hover,
+.app-menu.ant-menu-dark > .ant-menu-item-selected a:hover {
+  color: #182c25;
+}
+
+.app-menu.ant-menu-dark .ant-menu-item:hover a,
+.app-menu.ant-menu-dark > .ant-menu-item:hover a {
+  color: #182c25;
+}
+
+.app-menu.ant-menu-dark .ant-menu-item-selected::after,
+.app-menu.ant-menu-dark > .ant-menu-item-selected::after {
+  border-bottom-color: #c8d8a8;
+}
+
 .app-auth-button {
   flex-shrink: 0;
   border-radius: 999px;
-  background: #c8d8a8;
-  border-color: #c8d8a8;
-  color: #182c25;
+  background: #c8d8a8 !important;
+  border-color: #c8d8a8 !important;
+  color: #182c25 !important;
   font-weight: 600;
+}
+
+.app-auth-button.ant-btn-primary:hover,
+.app-auth-button.ant-btn-primary:focus,
+.app-auth-button.ant-btn-primary:active {
+  background: #d6e4b8 !important;
+  border-color: #d6e4b8 !important;
+  color: #182c25 !important;
+  box-shadow: none;
 }
 
 .app-auth-user {
@@ -108,6 +147,38 @@ body {
 
 .trails-page-state {
   min-height: 280px;
+}
+
+.trails-filters-form {
+  width: 100%;
+  margin-bottom: 24px;
+}
+
+.trails-filters-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 20px;
+}
+
+.trails-filters-actions,
+.trails-filters-alert {
+  margin-bottom: 24px;
+}
+
+.trails-search-button {
+  background: #c8d8a8 !important;
+  border-color: #c8d8a8 !important;
+  color: #182c25 !important;
+  font-weight: 600;
+}
+
+.trails-search-button.ant-btn-primary:hover,
+.trails-search-button.ant-btn-primary:focus,
+.trails-search-button.ant-btn-primary:active {
+  background: #d6e4b8 !important;
+  border-color: #d6e4b8 !important;
+  color: #182c25 !important;
+  box-shadow: none;
 }
 
 .trail-card {
@@ -324,6 +395,7 @@ body {
     grid-template-columns: 1fr;
   }
 
+  .trails-filters-grid,
   .add-trail-grid {
     grid-template-columns: 1fr;
   }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { AuthUser } from "../types/trail";
+import type { AuthUser } from "../types/auth";
 
 export const AUTH_TOKEN_STORAGE_KEY = "hiking-trails-auth-token";
 export const AUTH_USER_STORAGE_KEY = "hiking-trails-auth-user";

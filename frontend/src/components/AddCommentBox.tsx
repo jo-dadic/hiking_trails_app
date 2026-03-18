@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Form, Input, Space, Typography } from "antd";
-import { createComment } from "../api/trails";
+import { createComment } from "../api/comments";
 import { useAuthUser } from "../auth/session";
 
 const { Text } = Typography;
