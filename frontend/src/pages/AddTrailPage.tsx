@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Card, Form, Input, InputNumber, Select, Space, Typography } from "antd";
 import { useNavigate } from "react-router-dom";
 import { createTrail, fetchDifficultyLevels } from "../api/trails";
+import { useAuthUser } from "../auth/session";
 import type { DifficultyLevel } from "../types/trail";
 
 const { Paragraph, Title } = Typography;
@@ -19,6 +20,7 @@ const AddTrailPage = () => {
   const [form] = Form.useForm<AddTrailFormValues>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const currentUser = useAuthUser();
   const {
     data: difficultyLevels = [],
     isLoading: areDifficultyLevelsLoading,
@@ -39,6 +41,10 @@ const AddTrailPage = () => {
   });
 
   const handleFinish = (values: AddTrailFormValues) => {
+    if (!currentUser) {
+      return;
+    }
+
     createTrailMutation.mutate({
       ...values,
       description: values.description?.trim() || undefined,
@@ -59,6 +65,14 @@ const AddTrailPage = () => {
             Create a new hiking trail entry with the core route information and an optional description.
           </Paragraph>
         </div>
+
+        {!currentUser && (
+          <Alert
+            title="Only logged in users can add a new trail."
+            type="warning"
+            showIcon
+          />
+        )}
 
         {createTrailMutation.isError && (
           <Alert
@@ -84,7 +98,7 @@ const AddTrailPage = () => {
           className="add-trail-form"
           onFinish={handleFinish}
           requiredMark={false}
-          disabled={createTrailMutation.isPending || areDifficultyLevelsError}
+          disabled={!currentUser || createTrailMutation.isPending || areDifficultyLevelsError}
         >
           <div className="add-trail-grid">
             <Form.Item

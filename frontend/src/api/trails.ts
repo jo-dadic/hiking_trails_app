@@ -1,15 +1,36 @@
-import type { DifficultyLevel, Trail, TrailDetails } from "../types/trail";
+import type { AuthUser, DifficultyLevel, Trail, TrailDetails } from "../types/trail";
+import { getAuthToken } from "../auth/session";
 
 const API_BASE_URL = "http://localhost:5000";
 
 export interface CreateTrailPayload {
-  userId?: number;
   name: string;
   location: string;
   difficultyId: number;
   distanceKm: number;
   durationMinutes: number;
   description?: string;
+}
+
+export interface RegisterPayload {
+  username: string;
+  email: string;
+  password: string;
+}
+
+export interface LoginPayload {
+  identifier: string;
+  password: string;
+}
+
+export interface LoginResponse {
+  token: string;
+  user: AuthUser;
+}
+
+export interface CreateCommentPayload {
+  trailId: number;
+  content: string;
 }
 
 export const fetchTrails = async (): Promise<Trail[]> => {
@@ -33,7 +54,27 @@ export const fetchDifficultyLevels = async (): Promise<DifficultyLevel[]> => {
 };
 
 export const createTrail = async (payload: CreateTrailPayload): Promise<Trail> => {
+  const authToken = getAuthToken();
+
   const response = await fetch(`${API_BASE_URL}/api/trails`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const errorData = (await response.json().catch(() => null)) as { message?: string } | null;
+    throw new Error(errorData?.message ?? "Failed to create trail");
+  }
+
+  return response.json();
+};
+
+export const registerUser = async (payload: RegisterPayload): Promise<AuthUser> => {
+  const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -42,7 +83,47 @@ export const createTrail = async (payload: CreateTrailPayload): Promise<Trail> =
   });
 
   if (!response.ok) {
-    throw new Error("Failed to create trail");
+    const errorData = (await response.json().catch(() => null)) as { message?: string } | null;
+    throw new Error(errorData?.message ?? "Failed to register user");
+  }
+
+  return response.json();
+};
+
+export const loginUser = async (payload: LoginPayload): Promise<LoginResponse> => {
+  const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const errorData = (await response.json().catch(() => null)) as { message?: string } | null;
+    throw new Error(errorData?.message ?? "Failed to log in user");
+  }
+
+  return response.json();
+};
+
+export const createComment = async (
+  payload: CreateCommentPayload
+): Promise<{ id: number; author: string; content: string; createdAt: string }> => {
+  const authToken = getAuthToken();
+
+  const response = await fetch(`${API_BASE_URL}/api/trails/${payload.trailId}/comments`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+    },
+    body: JSON.stringify({ content: payload.content }),
+  });
+
+  if (!response.ok) {
+    const errorData = (await response.json().catch(() => null)) as { message?: string } | null;
+    throw new Error(errorData?.message ?? "Failed to create comment");
   }
 
   return response.json();

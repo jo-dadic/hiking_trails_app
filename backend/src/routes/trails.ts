@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { pool } from "../db";
+import { requireAuth, type AuthenticatedRequest } from "../middleware/requireAuth";
 
 const trailsRouter = Router();
 
@@ -47,6 +48,7 @@ trailsRouter.get("/:id", async (req, res) => {
           t.distance_km AS "distanceKm",
           t.duration_minutes AS "durationMinutes",
           dl.label AS difficulty,
+          t.author,
           t.description,
           t.created_at AS "createdAt"
         FROM trails t
@@ -90,10 +92,68 @@ trailsRouter.get("/:id", async (req, res) => {
   }
 });
 
-trailsRouter.post("/", async (req, res) => {
+trailsRouter.post(
+  "/:id/comments",
+  requireAuth,
+  async (req: AuthenticatedRequest, res) => {
+    const trailId = Number(req.params.id);
+    const { content } = req.body;
+    const resolvedUserId = req.authUser?.userId ?? null;
+    const resolvedAuthor = req.authUser?.username ?? null;
+    const normalizedContent = content?.trim();
+
+    if (!Number.isInteger(trailId) || trailId <= 0) {
+      return res.status(400).json({
+        message: "Invalid trail id",
+      });
+    }
+
+    if (!normalizedContent) {
+      return res.status(400).json({
+        message: "Comment content is required",
+      });
+    }
+
+    try {
+      const trailResult = await pool.query(
+        `
+          SELECT id
+          FROM trails
+          WHERE id = $1
+        `,
+        [trailId]
+      );
+
+      if (trailResult.rowCount === 0) {
+        return res.status(404).json({
+          message: "Trail not found",
+        });
+      }
+
+      const result = await pool.query(
+        `
+          INSERT INTO comments (user_id, trail_id, content)
+          VALUES ($1, $2, $3)
+          RETURNING id, content, created_at AS "createdAt"
+        `,
+        [resolvedUserId, trailId, normalizedContent]
+      );
+
+      return res.status(201).json({
+        ...result.rows[0],
+        author: resolvedAuthor,
+      });
+    } catch (error) {
+      console.error("Failed to create comment:", error);
+      return res.status(500).json({
+        message: "Failed to create comment",
+      });
+    }
+  }
+);
+
+trailsRouter.post("/", requireAuth, async (req: AuthenticatedRequest, res) => {
   const {
-    userId,
-    user_id,
     name,
     location,
     difficultyId,
@@ -105,7 +165,8 @@ trailsRouter.post("/", async (req, res) => {
     description,
   } = req.body;
 
-  const resolvedUserId = userId ?? user_id ?? null;
+  const resolvedUserId = req.authUser?.userId ?? null;
+  const resolvedAuthor = req.authUser?.username ?? null;
   const resolvedDifficultyId = difficultyId ?? difficulty_id;
   const resolvedDistanceKm = distanceKm ?? distance_km;
   const resolvedDurationMinutes = durationMinutes ?? duration_minutes;
@@ -127,6 +188,7 @@ trailsRouter.post("/", async (req, res) => {
       `
         INSERT INTO trails (
           user_id,
+          author,
           name,
           location,
           difficulty_id,
@@ -134,11 +196,12 @@ trailsRouter.post("/", async (req, res) => {
           duration_minutes,
           description
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7)
-        RETURNING id, user_id, name, location, difficulty_id, distance_km, duration_minutes, description, created_at
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+        RETURNING id, user_id, author, name, location, difficulty_id, distance_km, duration_minutes, description, created_at
       `,
       [
         resolvedUserId,
+        resolvedAuthor,
         name,
         location,
         resolvedDifficultyId,
@@ -162,6 +225,7 @@ trailsRouter.post("/", async (req, res) => {
       distanceKm: newTrail.distance_km,
       durationMinutes: newTrail.duration_minutes,
       difficulty: difficultyResult.rows[0]?.label ?? null,
+      author: newTrail.author,
       createdAt: newTrail.created_at,
     });
   } catch (error) {

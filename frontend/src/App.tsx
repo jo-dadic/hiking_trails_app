@@ -1,5 +1,6 @@
 import { Layout, Menu, Typography } from "antd";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
+import AuthControls from "./components/AuthControls";
 import AddTrailPage from "./pages/AddTrailPage";
 import TrailDetailsPage from "./pages/TrailDetailsPage";
 import TrailsPage from "./pages/TrailsPage";
@@ -36,6 +37,7 @@ const App = () => {
           items={menuItems}
           className="app-menu"
         />
+        <AuthControls />
       </Header>
       <Content className="app-content">
         <Routes>

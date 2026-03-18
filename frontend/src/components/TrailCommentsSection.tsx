@@ -6,12 +6,13 @@ import AddCommentBox from "./AddCommentBox";
 const { Text, Title } = Typography;
 
 interface TrailCommentsSectionProps {
+  trailId: number;
   comments: TrailComment[];
 }
 
 const formatDate = (value: string): string => new Date(value).toLocaleDateString();
 
-const TrailCommentsSection = ({ comments }: TrailCommentsSectionProps) => {
+const TrailCommentsSection = ({ trailId, comments }: TrailCommentsSectionProps) => {
   return (
     <Card className="page-card trail-comments-card">
       <Space orientation="vertical" size="large" className="trail-details-content">
@@ -41,7 +42,7 @@ const TrailCommentsSection = ({ comments }: TrailCommentsSectionProps) => {
           )}
         />
 
-        <AddCommentBox />
+        <AddCommentBox trailId={trailId} />
       </Space>
     </Card>
   );

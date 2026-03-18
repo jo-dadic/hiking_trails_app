@@ -4,6 +4,7 @@ import {
   EnvironmentOutlined,
   LeftOutlined,
   LineOutlined,
+  UserOutlined,
 } from "@ant-design/icons";
 import { useQuery } from "@tanstack/react-query";
 import { Alert, Button, Card, Flex, Space, Spin, Tag, Typography } from "antd";
@@ -115,6 +116,10 @@ const TrailDetailsPage = () => {
               <CalendarOutlined className="trail-card-icon" />
               Added on {formatDate(trailDetails.createdAt)}
             </Text>
+            <Text>
+              <UserOutlined className="trail-card-icon" />
+              Added by {trailDetails.author ?? "Unknown"}
+            </Text>
           </div>
 
           <div>
@@ -125,7 +130,7 @@ const TrailDetailsPage = () => {
           </div>
         </Space>
       </Card>
-      <TrailCommentsSection comments={trailDetails.comments} />
+      <TrailCommentsSection trailId={trailDetails.id} comments={trailDetails.comments} />
     </div>
   );
 };

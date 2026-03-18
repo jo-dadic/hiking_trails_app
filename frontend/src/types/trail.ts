@@ -14,6 +14,12 @@ export interface DifficultyLevel {
   label: string;
 }
 
+export interface AuthUser {
+  id: number;
+  username: string;
+  email: string;
+}
+
 export interface TrailComment {
   id: number;
   author: string;
@@ -22,6 +28,7 @@ export interface TrailComment {
 }
 
 export interface TrailDetails extends Trail {
+  author: string | null;
   description: string;
   comments: TrailComment[];
 }
