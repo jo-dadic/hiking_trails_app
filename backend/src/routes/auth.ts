@@ -83,7 +83,7 @@ authRouter.post("/login", async (req, res) => {
 
     if (result.rowCount === 0) {
       return res.status(401).json({
-        message: "Invalid credentials",
+        message: "User does not exist. Please register first.",
       });
     }
 
