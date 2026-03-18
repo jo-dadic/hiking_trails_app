@@ -142,6 +142,25 @@ body {
   color: #2f6b46;
 }
 
+.add-trail-content,
+.add-trail-form {
+  width: 100%;
+}
+
+.add-trail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 20px;
+}
+
+.add-trail-number-input {
+  width: 100%;
+}
+
+.add-trail-actions {
+  margin-bottom: 0;
+}
+
 .trail-details-layout {
   max-width: 960px;
   margin: 0 auto;
@@ -254,6 +273,10 @@ body {
   }
 
   .trail-details-meta {
+    grid-template-columns: 1fr;
+  }
+
+  .add-trail-grid {
     grid-template-columns: 1fr;
   }
 

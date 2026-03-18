@@ -71,7 +71,7 @@ const TrailDetailsPage = () => {
     <div className="trail-details-layout">
       <Card className="page-card trail-details-card">
         <Space
-          direction="vertical"
+          orientation="vertical"
           size="large"
           className="trail-details-content"
         >

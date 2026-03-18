@@ -8,6 +8,12 @@ export interface Trail {
   createdAt: string;
 }
 
+export interface DifficultyLevel {
+  id: number;
+  code: string;
+  label: string;
+}
+
 export interface TrailComment {
   id: number;
   author: string;
