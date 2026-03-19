@@ -15,7 +15,6 @@ CREATE TABLE difficulty_levels (
 CREATE TABLE trails (
   id SERIAL PRIMARY KEY,
   user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
-  author VARCHAR(50),
   name VARCHAR(150) NOT NULL,
   location VARCHAR(255) NOT NULL,
   difficulty_id INTEGER NOT NULL REFERENCES difficulty_levels(id),
