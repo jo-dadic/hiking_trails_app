@@ -4,8 +4,8 @@ export const getAllTrails = async ({
   difficulty,
   duration,
   distance,
-}: GetTrailsFilters): Promise <Trail[] | null> =>{
- const durationClauses: Record<string, string> = {
+}: GetTrailsFilters): Promise<Trail[] | null> => {
+  const durationClauses: Record<string, string> = {
     short: "t.duration_minutes <= 60",
     medium: "t.duration_minutes > 60 AND t.duration_minutes <= 150",
     long: "t.duration_minutes > 150",
@@ -33,8 +33,8 @@ export const getAllTrails = async ({
     whereClauses.push(distanceClauses[distance]);
   }
 
-    const result = await pool.query(
-      `
+  const result = await pool.query(
+    `
         SELECT
           t.id,
           t.name,
@@ -50,13 +50,15 @@ export const getAllTrails = async ({
         ${whereClauses.length > 0 ? `WHERE ${whereClauses.join(" AND ")}` : ""}
         ORDER BY t.created_at DESC
     `,
-      queryParams
-    );
+    queryParams
+  );
 
-    return result.rows
-}
+  return result.rows;
+};
 
-export const getTrailById = async (trailId: number): Promise<TrailDetails | null> => {
+export const getTrailById = async (
+  trailId: number
+): Promise<TrailDetails | null> => {
   const trailResult = await pool.query(
     `
       SELECT
@@ -105,3 +107,36 @@ export const getTrailById = async (trailId: number): Promise<TrailDetails | null
   };
 };
 
+export const createTrailComment = async ({
+  trailId,
+  userId,
+  username,
+  content,
+}: CreateTrailCommentInput): Promise<TrailComment | null> => {
+  const trailResult = await pool.query(
+    `
+      SELECT id
+      FROM trails
+      WHERE id = $1
+    `,
+    [trailId]
+  );
+
+  if (trailResult.rowCount === 0) {
+    return null;
+  }
+
+  const result = await pool.query(
+    `
+      INSERT INTO comments (user_id, trail_id, content)
+      VALUES ($1, $2, $3)
+      RETURNING id, content, created_at AS "createdAt"
+    `,
+    [userId, trailId, content]
+  );
+
+  return {
+    ...result.rows[0],
+    author: username,
+  };
+};

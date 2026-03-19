@@ -1,7 +1,14 @@
 import { Router } from "express";
 import { pool } from "../db";
-import { requireAuth, type AuthenticatedRequest } from "../middleware/requireAuth";
-import { getAllTrailsController, getTrailByIdController } from "../controllers/trailsController";
+import {
+  requireAuth,
+  type AuthenticatedRequest,
+} from "../middleware/requireAuth";
+import {
+  createTrailCommentController,
+  getAllTrailsController,
+  getTrailByIdController,
+} from "../controllers/trailsController";
 
 const trailsRouter = Router();
 
@@ -9,65 +16,7 @@ trailsRouter.get("/", getAllTrailsController);
 
 trailsRouter.get("/:id", getTrailByIdController);
 
-trailsRouter.post(
-  "/:id/comments",
-  requireAuth,
-  async (req: AuthenticatedRequest, res) => {
-    const trailId = Number(req.params.id);
-    const { content } = req.body;
-    const resolvedUserId = req.authUser?.userId ?? null;
-    const resolvedAuthor = req.authUser?.username ?? null;
-    const normalizedContent = content?.trim();
-
-    if (!Number.isInteger(trailId) || trailId <= 0) {
-      return res.status(400).json({
-        message: "Invalid trail id",
-      });
-    }
-
-    if (!normalizedContent) {
-      return res.status(400).json({
-        message: "Comment content is required",
-      });
-    }
-
-    try {
-      const trailResult = await pool.query(
-        `
-          SELECT id
-          FROM trails
-          WHERE id = $1
-        `,
-        [trailId]
-      );
-
-      if (trailResult.rowCount === 0) {
-        return res.status(404).json({
-          message: "Trail not found",
-        });
-      }
-
-      const result = await pool.query(
-        `
-          INSERT INTO comments (user_id, trail_id, content)
-          VALUES ($1, $2, $3)
-          RETURNING id, content, created_at AS "createdAt"
-        `,
-        [resolvedUserId, trailId, normalizedContent]
-      );
-
-      return res.status(201).json({
-        ...result.rows[0],
-        author: resolvedAuthor,
-      });
-    } catch (error) {
-      console.error("Failed to create comment:", error);
-      return res.status(500).json({
-        message: "Failed to create comment",
-      });
-    }
-  }
-);
+trailsRouter.post("/:id/comments", requireAuth, createTrailCommentController);
 
 trailsRouter.post("/", requireAuth, async (req: AuthenticatedRequest, res) => {
   const {

@@ -16,6 +16,13 @@ type TrailComment = {
   createdAt: string;
 };
 
+type CreateTrailCommentInput = {
+  trailId: number;
+  userId: number;
+  username: string;
+  content: string;
+};
+
 type TrailDetails = Trail & {
   description: string;
   comments: TrailComment[];
