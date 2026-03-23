@@ -112,7 +112,7 @@ export const createTrailComment = async ({
   userId,
   username,
   content,
-}: CreateTrailCommentInput): Promise<TrailComment | null> => {
+}: NewCommentRequest): Promise<TrailComment | null> => {
   const trailResult = await pool.query(
     `
       SELECT id
@@ -138,5 +138,67 @@ export const createTrailComment = async ({
   return {
     ...result.rows[0],
     author: username,
+  };
+};
+
+export const createNewTrail = async ({
+  difficultyId,
+  distanceKm,
+  description,
+  durationMinutes,
+  location,
+  trailName,
+  userId,
+  username,
+}: NewTrailRequest): Promise<Trail | null> => {
+  const difficultyResult = await pool.query(
+    `
+        SELECT id, label
+        FROM difficulty_levels
+        WHERE id = $1
+      `,
+    [difficultyId]
+  );
+
+  if (difficultyResult.rowCount === 0) {
+    return null;
+  }
+
+  const result = await pool.query(
+    `
+        INSERT INTO trails (
+          user_id,
+          name,
+          location,
+          difficulty_id,
+          distance_km,
+          duration_minutes,
+          description
+        )
+        VALUES ($1, $2, $3, $4, $5, $6, $7)
+        RETURNING id, user_id, name, location, difficulty_id, distance_km, duration_minutes, description, created_at
+      `,
+    [
+      userId,
+      trailName,
+      location,
+      difficultyId,
+      distanceKm,
+      durationMinutes,
+      description ?? null,
+    ]
+  );
+
+  const newTrail = result.rows[0];
+
+  return {
+    id: newTrail.id,
+    name: newTrail.name,
+    location: newTrail.location,
+    distanceKm: newTrail.distance_km,
+    durationMinutes: newTrail.duration_minutes,
+    difficulty: difficultyResult.rows[0]?.label ?? null,
+    author: username,
+    createdAt: newTrail.created_at,
   };
 };

@@ -9,20 +9,6 @@ type Trail = {
   createdAt: string;
 };
 
-type TrailComment = {
-  id: number;
-  author: string;
-  content: string;
-  createdAt: string;
-};
-
-type CreateTrailCommentInput = {
-  trailId: number;
-  userId: number;
-  username: string;
-  content: string;
-};
-
 type TrailDetails = Trail & {
   description: string;
   comments: TrailComment[];
@@ -32,4 +18,29 @@ type GetTrailsFilters = {
   difficulty?: string;
   duration?: string;
   distance?: string;
+};
+
+type NewTrailRequest = {
+  userId?: number;
+  username: string;
+  trailName: string;
+  location: string;
+  difficultyId: number;
+  distanceKm: number;
+  durationMinutes: number;
+  description: string | null;
+};
+
+type TrailComment = {
+  id: number;
+  author: string;
+  content: string;
+  createdAt: string;
+};
+
+type NewCommentRequest = {
+  trailId: number;
+  userId: number;
+  username: string;
+  content: string;
 };

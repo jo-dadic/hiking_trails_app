@@ -3,6 +3,7 @@ import {
   getAllTrails,
   getTrailById,
   createTrailComment,
+  createNewTrail,
 } from "../services/trailsService";
 import { AuthenticatedRequest } from "../middleware/requireAuth";
 
@@ -100,6 +101,82 @@ export const createTrailCommentController = async (
 
     return res.status(500).json({
       message: "Failed to create comment",
+    });
+  }
+};
+
+export const createNewTrailController = async (
+  req: AuthenticatedRequest,
+  res: Response
+) => {
+  const {
+    name,
+    location,
+    difficultyId,
+    distanceKm,
+    durationMinutes,
+    description,
+  } = req.body;
+
+  const userId = req.authUser?.userId;
+  const username = req.authUser?.username;
+  const trailName = typeof name === "string" ? name.trim() : "";
+  const hasValidDistanceKm =
+    typeof distanceKm === "number" &&
+    Number.isFinite(distanceKm) &&
+    distanceKm > 0;
+  const hasValidDurationMinutes =
+    typeof durationMinutes === "number" &&
+    Number.isFinite(durationMinutes) &&
+    durationMinutes > 0;
+
+  if (!userId || !username) {
+    return res.status(401).json({
+      message: "Unauthorized",
+    });
+  }
+
+  if (
+    !trailName ||
+    !location ||
+    !difficultyId ||
+    distanceKm === undefined ||
+    durationMinutes === undefined
+  ) {
+    return res.status(400).json({
+      message: "Missing required fields",
+    });
+  }
+
+  if (!hasValidDistanceKm || !hasValidDurationMinutes) {
+    return res.status(400).json({
+      message: "Distance and duration must be positive numbers",
+    });
+  }
+
+  try {
+    const newTrail = await createNewTrail({
+      userId,
+      username,
+      trailName,
+      location,
+      difficultyId,
+      distanceKm,
+      durationMinutes,
+      description,
+    });
+
+    if (!newTrail) {
+      return res.status(400).json({
+        message: "Invalid difficulty id",
+      });
+    }
+
+    return res.status(201).json(newTrail);
+  } catch (error) {
+    console.error("Failed to create trail:", error);
+    return res.status(500).json({
+      message: "Failed to create trail",
     });
   }
 };
