@@ -66,6 +66,8 @@ This starts PostgreSQL with:
 - user: `hiking_user`
 - password: `hiking_password`
 
+If you want to run the full app in Docker instead of starting services separately, see the Docker section below.
+
 ### 2. Create Backend Environment Variables
 
 Create `backend/.env` with:
@@ -145,6 +147,64 @@ npm run migrate:down
 
 These commands use the database connection from `backend/.env`, so you do not need to manually build a `DATABASE_URL`.
 
+## Docker
+
+The repository now includes Docker support for the full stack:
+
+- `postgres` database
+- `backend` API
+- `frontend` static app served through Nginx
+
+To build and start everything:
+
+```bash
+npm run docker:up
+```
+
+To start in detached mode:
+
+```bash
+npm run docker:up:detached
+```
+
+After startup:
+
+- frontend: `http://localhost:3000`
+- backend: `http://localhost:5001`
+- postgres: `localhost:5433`
+
+What Docker does automatically:
+
+- starts PostgreSQL
+- waits until PostgreSQL is healthy
+- starts the backend
+- runs backend migrations on container startup
+- starts the frontend container
+
+To stop the stack:
+
+```bash
+npm run docker:down
+```
+
+To remove containers and the database volume:
+
+```bash
+npm run docker:reset
+```
+
+To inspect running services:
+
+```bash
+npm run docker:ps
+```
+
+To stream logs:
+
+```bash
+npm run docker:logs
+```
+
 ### 6. Start The Frontend
 
 ```bash
@@ -220,5 +280,5 @@ Relationships:
 ## Development Notes
 
 - Backend uses camelCase in the API contract even though the PostgreSQL schema uses snake_case columns.
-- The frontend assumes the backend is available at `http://localhost:5000`.
+- The frontend defaults to `http://localhost:5000` for local development and uses a Docker build-time API URL when built in containers.
 - The backend health check can be used to confirm API and database connectivity.
