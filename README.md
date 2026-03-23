@@ -1,93 +1,207 @@
 # Hiking Trails App
 
+Hiking Trails App is a full-stack web application for browsing, creating, and discussing hiking trails. Users can view all trails, filter them by difficulty, distance, and duration, open a detailed trail page, register or log in, and add new trails or comments when authenticated.
 
+## What The App Does
 
-## Getting started
+- Lists hiking trails with core metadata such as location, difficulty, distance, and duration.
+- Supports trail filtering by difficulty, distance bucket, and duration bucket.
+- Shows a trail details page with description and user comments.
+- Allows users to register and log in with JWT-based authentication.
+- Allows authenticated users to create new trails.
+- Allows authenticated users to post comments on trail detail pages.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Tech Stack
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- Frontend: React, TypeScript, Vite, React Router, TanStack Query, Ant Design
+- Backend: Node.js, Express, TypeScript
+- Database: PostgreSQL
+- Auth: JWT + bcrypt
 
-## Add your files
+## Project Structure
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
+```text
+.
+|-- backend
+|   |-- src
+|   |   |-- controllers
+|   |   |-- middleware
+|   |   |-- routes
+|   |   |-- services
+|   |   |-- types
+|   |   |-- auth.ts
+|   |   |-- db.ts
+|   |   `-- index.ts
+|   `-- schema.sql
+|-- docker
+|   `-- docker-compose.yml
+`-- frontend
+    `-- src
 ```
-cd existing_repo
-git remote add origin https://gitlab.hivetech.hr/jdadic/hiking-trails-app.git
-git branch -M development
-git push -uf origin development
+
+## Running Locally
+
+### Prerequisites
+
+- Node.js 20+
+- npm
+- PostgreSQL
+
+You can run PostgreSQL yourself or use the provided Docker Compose file.
+
+### 1. Start PostgreSQL
+
+Using Docker:
+
+```bash
+cd docker
+docker compose up -d
 ```
 
-## Integrate with your tools
+This starts PostgreSQL with:
 
-* [Set up project integrations](https://gitlab.hivetech.hr/jdadic/hiking-trails-app/-/settings/integrations)
+- host: `localhost`
+- port: `5433`
+- database: `hiking_db`
+- user: `hiking_user`
+- password: `hiking_password`
 
-## Collaborate with your team
+### 2. Create Backend Environment Variables
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+Create `backend/.env` with:
 
-## Test and Deploy
+```env
+PORT=5000
+DB_HOST=localhost
+DB_PORT=5433
+DB_USER=hiking_user
+DB_PASSWORD=hiking_password
+DB_NAME=hiking_db
+JWT_SECRET=development-jwt-secret
+```
 
-Use the built-in continuous integration in GitLab.
+### 3. Initialize The Database
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+Run the SQL from [backend/schema.sql](backend/schema.sql) against your PostgreSQL database.
 
-***
+Example with `psql`:
 
-# Editing this README
+```bash
+psql -h localhost -p 5433 -U hiking_user -d hiking_db -f backend/schema.sql
+```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+This creates the `users`, `difficulty_levels`, `trails`, and `comments` tables and seeds the difficulty levels.
 
-## Suggestions for a good README
+### 4. Install Dependencies
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Backend:
 
-## Name
-Choose a self-explaining name for your project.
+```bash
+cd backend
+npm install
+```
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+Frontend:
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+```bash
+cd frontend
+npm install
+```
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+### 5. Start The Backend
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+```bash
+cd backend
+npm run dev
+```
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+The API runs on `http://localhost:5000`.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+Useful endpoints:
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+- `GET /api/health`
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `GET /api/difficulty-levels`
+- `GET /api/trails`
+- `GET /api/trails/:id`
+- `POST /api/trails`
+- `POST /api/trails/:id/comments`
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+### 6. Start The Frontend
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+```bash
+cd frontend
+npm run dev
+```
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+Vite will start the frontend dev server, usually on `http://localhost:5173`.
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+The frontend API client is currently configured to call `http://localhost:5000` in [frontend/src/api/client.ts](frontend/src/api/client.ts), so the backend should be running on that port during local development.
 
-## License
-For open source projects, say how it is licensed.
+## Main Architecture
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+### Frontend
+
+The frontend is a React single-page application.
+
+- Routing is handled in [frontend/src/App.tsx](frontend/src/App.tsx).
+- Data fetching and mutations are handled with TanStack Query.
+- API calls are grouped under `frontend/src/api`.
+- Authentication state is handled in the frontend auth session utilities and used to protect the "Add a New Trail" page.
+- Pages such as the trails list, trail details page, and add trail page live under `frontend/src/pages`.
+
+At runtime, the frontend:
+
+1. Fetches trail lists and difficulty levels from the backend.
+2. Stores auth token and user session client-side after login.
+3. Sends authenticated requests for creating trails and comments.
+4. Uses route protection so only logged-in users can access trail creation.
+
+### Backend
+
+The backend is an Express application started from [backend/src/index.ts](backend/src/index.ts).
+
+It follows a layered structure:
+
+- Routes define URL mappings.
+- Controllers handle request validation and HTTP responses.
+- Services contain database queries and business logic.
+- Middleware handles shared concerns such as authentication.
+- Types define shared backend TypeScript contracts.
+
+Current route groups:
+
+- `auth` for registration and login
+- `difficulty-levels` for loading difficulty options
+- `trails` for listing trails, trail details, trail creation, and comments
+
+Authentication works by:
+
+1. Registering users with bcrypt-hashed passwords.
+2. Logging users in and issuing a JWT.
+3. Sending that JWT in the `Authorization` header.
+4. Verifying the token in backend middleware before protected actions.
+
+### Database Model
+
+The PostgreSQL schema is defined in [backend/schema.sql](backend/schema.sql).
+
+Core tables:
+
+- `users`
+- `difficulty_levels`
+- `trails`
+- `comments`
+
+Relationships:
+
+- A trail can belong to a user.
+- A trail has one difficulty level.
+- A comment belongs to both a user and a trail.
+
+## Development Notes
+
+- Backend uses camelCase in the API contract even though the PostgreSQL schema uses snake_case columns.
+- The frontend assumes the backend is available at `http://localhost:5000`.
+- The backend health check can be used to confirm API and database connectivity.
