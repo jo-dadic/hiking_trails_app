@@ -92,6 +92,8 @@ psql -h localhost -p 5433 -U hiking_user -d hiking_db -f backend/schema.sql
 
 This creates the `users`, `difficulty_levels`, `trails`, and `comments` tables and seeds the difficulty levels.
 
+After the initial setup, future schema changes should go through migrations instead of manual edits in pgAdmin.
+
 ### 4. Install Dependencies
 
 Backend:
@@ -127,6 +129,21 @@ Useful endpoints:
 - `GET /api/trails/:id`
 - `POST /api/trails`
 - `POST /api/trails/:id/comments`
+
+### Database Migrations
+
+The backend is configured with `node-pg-migrate`.
+
+Common commands:
+
+```bash
+cd backend
+npm run migrate:create -- add-new-table --migration-file-language sql
+npm run migrate:up
+npm run migrate:down
+```
+
+These commands use the database connection from `backend/.env`, so you do not need to manually build a `DATABASE_URL`.
 
 ### 6. Start The Frontend
 
