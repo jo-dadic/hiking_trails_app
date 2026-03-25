@@ -18,6 +18,7 @@ services:
       retries: 10
 
   backend:
+    image: ${BACKEND_IMAGE:-hiking-trails-app/backend}:${IMAGE_TAG:-latest}
     build:
       context: ../backend
     container_name: hiking-backend
@@ -37,10 +38,11 @@ services:
         condition: service_healthy
 
   frontend:
+    image: ${FRONTEND_IMAGE:-hiking-trails-app/frontend}:${IMAGE_TAG:-latest}
     build:
       context: ../frontend
       args:
-        VITE_API_BASE_URL: http://localhost:5001
+        VITE_API_BASE_URL: ${FRONTEND_PUBLIC_API_URL:-}
     container_name: hiking-frontend
     restart: always
     ports:
