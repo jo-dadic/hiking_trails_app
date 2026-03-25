@@ -10,6 +10,8 @@ workflow:
 
 default:
   interruptible: true
+  tags:
+    - shared-docker
 
 variables:
   NODE_VERSION: "20"
