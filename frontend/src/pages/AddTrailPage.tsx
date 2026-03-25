@@ -1,6 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, Button, Card, Form, Input, InputNumber, Select, Space, Typography } from "antd";
+import {
+  Alert,
+  Button,
+  Card,
+  Form,
+  Input,
+  InputNumber,
+  Select,
+  Space,
+  Typography,
+} from "antd";
 import { useNavigate } from "react-router-dom";
+
 import { createTrail, fetchDifficultyLevels } from "../api/trails";
 import { useAuthUser } from "../auth/session";
 import type { DifficultyLevel } from "../types/trail";
@@ -62,7 +73,8 @@ const AddTrailPage = () => {
         <div>
           <Title level={2}>Add a New Trail</Title>
           <Paragraph>
-            Create a new hiking trail entry with the core route information and an optional description.
+            Create a new hiking trail entry with the core route information and
+            an optional description.
           </Paragraph>
         </div>
 
@@ -98,7 +110,11 @@ const AddTrailPage = () => {
           className="add-trail-form"
           onFinish={handleFinish}
           requiredMark={false}
-          disabled={!currentUser || createTrailMutation.isPending || areDifficultyLevelsError}
+          disabled={
+            !currentUser ||
+            createTrailMutation.isPending ||
+            areDifficultyLevelsError
+          }
         >
           <div className="add-trail-grid">
             <Form.Item
@@ -127,9 +143,13 @@ const AddTrailPage = () => {
                 placeholder="Choose difficulty"
                 options={difficultyOptions}
                 loading={areDifficultyLevelsLoading}
-                disabled={areDifficultyLevelsLoading || areDifficultyLevelsError}
+                disabled={
+                  areDifficultyLevelsLoading || areDifficultyLevelsError
+                }
                 notFoundContent={
-                  areDifficultyLevelsLoading ? "Loading difficulty options..." : "No options available"
+                  areDifficultyLevelsLoading
+                    ? "Loading difficulty options..."
+                    : "No options available"
                 }
               />
             </Form.Item>
@@ -173,7 +193,11 @@ const AddTrailPage = () => {
 
           <Form.Item className="add-trail-actions">
             <Space size="middle">
-              <Button type="primary" htmlType="submit" loading={createTrailMutation.isPending}>
+              <Button
+                type="primary"
+                htmlType="submit"
+                loading={createTrailMutation.isPending}
+              >
                 Add trail
               </Button>
               <Button htmlType="button" onClick={() => form.resetFields()}>

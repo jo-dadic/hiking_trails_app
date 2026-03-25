@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+
 import type { AuthUser } from "../types/auth";
 
 export const AUTH_TOKEN_STORAGE_KEY = "hiking-trails-auth-token";
@@ -36,7 +37,9 @@ export const clearSession = () => {
 };
 
 export const useAuthUser = () => {
-  const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => readStoredUser());
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(() =>
+    readStoredUser()
+  );
 
   useEffect(() => {
     const syncSession = () => {

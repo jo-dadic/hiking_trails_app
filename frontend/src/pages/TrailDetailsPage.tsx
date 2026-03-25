@@ -9,19 +9,24 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { Alert, Button, Card, Flex, Space, Spin, Tag, Typography } from "antd";
 import { Link, useLocation, useParams } from "react-router-dom";
+
 import { fetchTrailDetails } from "../api/trails";
 import TrailCommentsSection from "../components/TrailCommentsSection";
 import { getDifficultyStyle } from "../helpers/difficulty";
 import type { TrailDetails } from "../types/trail";
 
 const { Paragraph, Text, Title } = Typography;
-const formatDate = (value: string): string => new Date(value).toLocaleDateString();
+const formatDate = (value: string): string =>
+  new Date(value).toLocaleDateString();
 
 const TrailDetailsPage = () => {
   const { id } = useParams();
   const location = useLocation();
   const trailId = Number(id);
-  const backSearch = typeof location.state?.fromSearch === "string" ? location.state.fromSearch : "";
+  const backSearch =
+    typeof location.state?.fromSearch === "string"
+      ? location.state.fromSearch
+      : "";
 
   const {
     data: trailDetails,
@@ -49,7 +54,11 @@ const TrailDetailsPage = () => {
 
   if (isLoading) {
     return (
-      <Flex className="page-card trails-page-state" justify="center" align="center">
+      <Flex
+        className="page-card trails-page-state"
+        justify="center"
+        align="center"
+      >
         <Spin size="large" />
       </Flex>
     );
@@ -132,7 +141,10 @@ const TrailDetailsPage = () => {
           </div>
         </Space>
       </Card>
-      <TrailCommentsSection trailId={trailDetails.id} comments={trailDetails.comments} />
+      <TrailCommentsSection
+        trailId={trailDetails.id}
+        comments={trailDetails.comments}
+      />
     </div>
   );
 };

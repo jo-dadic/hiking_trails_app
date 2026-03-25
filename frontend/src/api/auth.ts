@@ -1,5 +1,5 @@
-import { API_BASE_URL, readErrorMessage } from "./client";
 import type { AuthUser } from "../types/auth";
+import { API_BASE_URL, readErrorMessage } from "./client";
 
 export interface RegisterPayload {
   username: string;
@@ -17,7 +17,9 @@ export interface LoginResponse {
   user: AuthUser;
 }
 
-export const registerUser = async (payload: RegisterPayload): Promise<AuthUser> => {
+export const registerUser = async (
+  payload: RegisterPayload
+): Promise<AuthUser> => {
   const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
     method: "POST",
     headers: {
@@ -27,13 +29,17 @@ export const registerUser = async (payload: RegisterPayload): Promise<AuthUser> 
   });
 
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, "Failed to register user"));
+    throw new Error(
+      await readErrorMessage(response, "Failed to register user")
+    );
   }
 
   return response.json();
 };
 
-export const loginUser = async (payload: LoginPayload): Promise<LoginResponse> => {
+export const loginUser = async (
+  payload: LoginPayload
+): Promise<LoginResponse> => {
   const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
     method: "POST",
     headers: {

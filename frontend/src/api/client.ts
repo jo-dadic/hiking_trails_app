@@ -5,6 +5,8 @@ export const readErrorMessage = async (
   response: Response,
   fallbackMessage: string
 ) => {
-  const errorData = (await response.json().catch(() => null)) as { message?: string } | null;
+  const errorData = (await response.json().catch(() => null)) as {
+    message?: string;
+  } | null;
   return errorData?.message ?? fallbackMessage;
 };

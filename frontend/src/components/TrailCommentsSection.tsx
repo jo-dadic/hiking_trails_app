@@ -1,5 +1,6 @@
 import { MessageOutlined } from "@ant-design/icons";
 import { Avatar, Card, List, Space, Typography } from "antd";
+
 import type { TrailComment } from "../types/comment";
 import AddCommentBox from "./AddCommentBox";
 
@@ -10,12 +11,20 @@ interface TrailCommentsSectionProps {
   comments: TrailComment[];
 }
 
-const formatDate = (value: string): string => new Date(value).toLocaleDateString();
+const formatDate = (value: string): string =>
+  new Date(value).toLocaleDateString();
 
-const TrailCommentsSection = ({ trailId, comments }: TrailCommentsSectionProps) => {
+const TrailCommentsSection = ({
+  trailId,
+  comments,
+}: TrailCommentsSectionProps) => {
   return (
     <Card className="page-card trail-comments-card">
-      <Space orientation="vertical" size="large" className="trail-details-content">
+      <Space
+        orientation="vertical"
+        size="large"
+        className="trail-details-content"
+      >
         <div className="trail-comments-header">
           <Title level={3} className="trail-comments-title">
             <MessageOutlined className="trail-card-icon" />
@@ -33,7 +42,9 @@ const TrailCommentsSection = ({ trailId, comments }: TrailCommentsSectionProps) 
                 title={
                   <div className="trail-comment-meta">
                     <span>{comment.author}</span>
-                    <Text type="secondary">{formatDate(comment.createdAt)}</Text>
+                    <Text type="secondary">
+                      {formatDate(comment.createdAt)}
+                    </Text>
                   </div>
                 }
                 description={comment.content}

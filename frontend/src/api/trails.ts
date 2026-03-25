@@ -1,6 +1,6 @@
 import { getAuthToken } from "../auth/session";
-import { API_BASE_URL, readErrorMessage } from "./client";
 import type { DifficultyLevel, Trail, TrailDetails } from "../types/trail";
+import { API_BASE_URL, readErrorMessage } from "./client";
 
 export interface CreateTrailPayload {
   name: string;
@@ -17,7 +17,9 @@ export interface TrailFilters {
   distance?: "short" | "medium" | "long";
 }
 
-export const fetchTrails = async (filters: TrailFilters = {}): Promise<Trail[]> => {
+export const fetchTrails = async (
+  filters: TrailFilters = {}
+): Promise<Trail[]> => {
   const searchParams = new URLSearchParams();
 
   if (filters.difficulty) {
@@ -54,7 +56,9 @@ export const fetchDifficultyLevels = async (): Promise<DifficultyLevel[]> => {
   return response.json();
 };
 
-export const createTrail = async (payload: CreateTrailPayload): Promise<Trail> => {
+export const createTrail = async (
+  payload: CreateTrailPayload
+): Promise<Trail> => {
   const authToken = getAuthToken();
 
   const response = await fetch(`${API_BASE_URL}/api/trails`, {
@@ -78,7 +82,9 @@ export const fetchTrailDetails = async (id: number): Promise<TrailDetails> => {
 
   if (!response.ok) {
     throw new Error(
-      response.status === 404 ? "Trail not found" : "Failed to fetch trail details"
+      response.status === 404
+        ? "Trail not found"
+        : "Failed to fetch trail details"
     );
   }
 

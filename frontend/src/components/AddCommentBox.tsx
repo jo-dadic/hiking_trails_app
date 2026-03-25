@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Form, Input, Space, Typography } from "antd";
+
 import { createComment } from "../api/comments";
 import { useAuthUser } from "../auth/session";
 
@@ -23,7 +24,9 @@ const AddCommentBox = ({ trailId }: AddCommentBoxProps) => {
     mutationFn: createComment,
     onSuccess: async () => {
       form.resetFields();
-      await queryClient.invalidateQueries({ queryKey: ["trail-details", trailId] });
+      await queryClient.invalidateQueries({
+        queryKey: ["trail-details", trailId],
+      });
     },
   });
 
@@ -40,7 +43,11 @@ const AddCommentBox = ({ trailId }: AddCommentBoxProps) => {
 
   return (
     <div className="add-comment-box">
-      <Space orientation="vertical" size="middle" className="trail-details-content">
+      <Space
+        orientation="vertical"
+        size="middle"
+        className="trail-details-content"
+      >
         <Text strong>Add a Comment</Text>
 
         {!currentUser && (
@@ -70,10 +77,7 @@ const AddCommentBox = ({ trailId }: AddCommentBoxProps) => {
             name="content"
             rules={[{ required: true, message: "Write your comment first" }]}
           >
-            <TextArea
-              rows={4}
-              placeholder="Write your comment here"
-            />
+            <TextArea rows={4} placeholder="Write your comment here" />
           </Form.Item>
 
           <Button

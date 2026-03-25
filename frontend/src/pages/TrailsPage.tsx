@@ -1,7 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
-import { Button, Form, Alert, Flex, List, Select, Space, Spin, Typography } from "antd";
+import {
+  Alert,
+  Button,
+  Flex,
+  Form,
+  List,
+  Select,
+  Space,
+  Spin,
+  Typography,
+} from "antd";
 import { useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
+
 import { fetchDifficultyLevels, fetchTrails } from "../api/trails";
 import TrailCard from "../components/TrailCard";
 import type { DifficultyLevel, Trail } from "../types/trail";
@@ -106,22 +117,22 @@ const TrailsPage = () => {
   if (isLoading) {
     return (
       <Flex
-        className='page-card trails-page-state'
-        justify='center'
-        align='center'
+        className="page-card trails-page-state"
+        justify="center"
+        align="center"
       >
-        <Spin size='large' />
+        <Spin size="large" />
       </Flex>
     );
   }
 
   if (isError) {
     return (
-      <div className='page-card'>
+      <div className="page-card">
         <Alert
-          title='Could not load trails'
+          title="Could not load trails"
           description={error.message}
-          type='error'
+          type="error"
           showIcon
         />
       </div>
@@ -129,58 +140,64 @@ const TrailsPage = () => {
   }
 
   return (
-    <div className='page-card'>
+    <div className="page-card">
       <Title level={2}>All Trails</Title>
-      <Paragraph>Explore the latest hiking trails added to the app.</Paragraph>
+      <Paragraph>
+        Explore the latest hiking trails added to the app. test
+      </Paragraph>
 
       {isDifficultyLevelsError && (
         <Alert
-          title='Could not load difficulty filters'
+          title="Could not load difficulty filters"
           description={difficultyLevelsError.message}
-          type='warning'
+          type="warning"
           showIcon
-          className='trails-filters-alert'
+          className="trails-filters-alert"
         />
       )}
 
       <Form
         form={form}
-        layout='vertical'
-        className='trails-filters-form'
+        layout="vertical"
+        className="trails-filters-form"
         onFinish={handleSearch}
       >
-        <div className='trails-filters-grid'>
-          <Form.Item label='Difficulty' name='difficulty'>
+        <div className="trails-filters-grid">
+          <Form.Item label="Difficulty" name="difficulty">
             <Select
-              placeholder='All difficulties'
+              placeholder="All difficulties"
               allowClear
               options={difficultyOptions}
             />
           </Form.Item>
 
-          <Form.Item label='Duration' name='duration'>
+          <Form.Item label="Duration" name="duration">
             <Select
-              placeholder='All durations'
+              placeholder="All durations"
               allowClear
               options={bucketOptions}
             />
           </Form.Item>
 
-          <Form.Item label='Distance' name='distance'>
+          <Form.Item label="Distance" name="distance">
             <Select
-              placeholder='All distances'
+              placeholder="All distances"
               allowClear
               options={bucketOptions}
             />
           </Form.Item>
         </div>
 
-        <Form.Item className='trails-filters-actions'>
-          <Space size='middle'>
-            <Button type='primary' htmlType='submit' className='trails-search-button'>
+        <Form.Item className="trails-filters-actions">
+          <Space size="middle">
+            <Button
+              type="primary"
+              htmlType="submit"
+              className="trails-search-button"
+            >
               Search
             </Button>
-            <Button htmlType='button' onClick={handleReset}>
+            <Button htmlType="button" onClick={handleReset}>
               Reset
             </Button>
           </Space>
@@ -188,11 +205,11 @@ const TrailsPage = () => {
       </Form>
 
       <List
-        className='trails-list'
+        className="trails-list"
         dataSource={trails}
         locale={{ emptyText: "No trails available yet." }}
         renderItem={(trail: Trail) => (
-          <List.Item className='trails-list-item'>
+          <List.Item className="trails-list-item">
             <TrailCard trail={trail} />
           </List.Item>
         )}

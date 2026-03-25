@@ -1,7 +1,18 @@
 import { LockOutlined, MailOutlined, UserOutlined } from "@ant-design/icons";
 import { useMutation } from "@tanstack/react-query";
-import { Alert, Avatar, Button, Form, Input, Modal, Space, Tabs, Typography } from "antd";
+import {
+  Alert,
+  Avatar,
+  Button,
+  Form,
+  Input,
+  Modal,
+  Space,
+  Tabs,
+  Typography,
+} from "antd";
 import { useState } from "react";
+
 import { loginUser, registerUser } from "../api/auth";
 import { clearSession, persistSession, useAuthUser } from "../auth/session";
 
@@ -20,7 +31,9 @@ interface RegisterFormValues {
 
 const AuthControls = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [activeTabKey, setActiveTabKey] = useState<"login" | "register">("login");
+  const [activeTabKey, setActiveTabKey] = useState<"login" | "register">(
+    "login"
+  );
   const currentUser = useAuthUser();
   const [authError, setAuthError] = useState<string | null>(null);
   const [loginForm] = Form.useForm<LoginFormValues>();
@@ -93,7 +106,11 @@ const AuthControls = () => {
         <Space size="small" className="app-auth-user">
           <Avatar size="small" icon={<UserOutlined />} />
           <Text className="app-auth-username">{currentUser.username}</Text>
-          <Button type="link" className="app-auth-logout" onClick={handleLogout}>
+          <Button
+            type="link"
+            className="app-auth-logout"
+            onClick={handleLogout}
+          >
             Logout
           </Button>
         </Space>
@@ -110,7 +127,11 @@ const AuthControls = () => {
         title="Account Access"
         destroyOnHidden
       >
-        <Space orientation="vertical" size="large" className="auth-modal-content">
+        <Space
+          orientation="vertical"
+          size="large"
+          className="auth-modal-content"
+        >
           {authError && (
             <Alert
               type="error"
@@ -141,7 +162,12 @@ const AuthControls = () => {
                     <Form.Item
                       label="Username or email"
                       name="identifier"
-                      rules={[{ required: true, message: "Enter your username or email" }]}
+                      rules={[
+                        {
+                          required: true,
+                          message: "Enter your username or email",
+                        },
+                      ]}
                     >
                       <Input
                         prefix={<UserOutlined />}
@@ -153,7 +179,9 @@ const AuthControls = () => {
                     <Form.Item
                       label="Password"
                       name="password"
-                      rules={[{ required: true, message: "Enter your password" }]}
+                      rules={[
+                        { required: true, message: "Enter your password" },
+                      ]}
                     >
                       <Input.Password
                         prefix={<LockOutlined />}
@@ -162,7 +190,12 @@ const AuthControls = () => {
                       />
                     </Form.Item>
 
-                    <Button type="primary" htmlType="submit" block loading={loginMutation.isPending}>
+                    <Button
+                      type="primary"
+                      htmlType="submit"
+                      block
+                      loading={loginMutation.isPending}
+                    >
                       Login
                     </Button>
                   </Form>
@@ -196,7 +229,10 @@ const AuthControls = () => {
                       name="email"
                       rules={[
                         { required: true, message: "Enter your email" },
-                        { type: "email", message: "Enter a valid email address" },
+                        {
+                          type: "email",
+                          message: "Enter a valid email address",
+                        },
                       ]}
                     >
                       <Input
@@ -225,7 +261,9 @@ const AuthControls = () => {
                       type="primary"
                       htmlType="submit"
                       block
-                      loading={registerMutation.isPending || loginMutation.isPending}
+                      loading={
+                        registerMutation.isPending || loginMutation.isPending
+                      }
                     >
                       Register
                     </Button>
