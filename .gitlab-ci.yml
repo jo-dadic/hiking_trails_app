@@ -1,6 +1,7 @@
 stages:
   - validate
   - docker
+  - deploy
 
 workflow:
   rules:
@@ -108,3 +109,21 @@ build_backend_image:
     - docker build -t "$BACKEND_IMAGE:$IMAGE_TAG" -t "$BACKEND_IMAGE:latest" backend
     - docker push "$BACKEND_IMAGE:$IMAGE_TAG"
     - docker push "$BACKEND_IMAGE:latest"
+
+deploy:
+  stage: deploy
+  image: alpine:latest
+  rules:
+    - if: $CI_COMMIT_BRANCH == "development"
+  needs:
+    - build_frontend_image
+    - build_backend_image
+  before_script:
+    - apk add --no-cache openssh-client
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - printf '%s\n' "$DEPLOY_SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+  script:
+    - ssh "$DEPLOY_USER@$DEPLOY_HOST" 'cd ~/app && docker compose pull && docker compose up -d'
