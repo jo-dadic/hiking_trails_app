@@ -195,6 +195,7 @@ const AddTrailPage = () => {
             <Space size="middle">
               <Button
                 type="primary"
+                className="trails-search-button"
                 htmlType="submit"
                 loading={createTrailMutation.isPending}
               >
