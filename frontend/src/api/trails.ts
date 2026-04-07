@@ -1,6 +1,6 @@
 import { getAuthToken } from "../auth/session";
 import type { DifficultyLevel, Trail, TrailDetails } from "../types/trail";
-import { API_BASE_URL, readErrorMessage } from "./client";
+import { buildApiUrl, readErrorMessage } from "./client";
 
 export interface CreateTrailPayload {
   name: string;
@@ -36,7 +36,7 @@ export const fetchTrails = async (
 
   const queryString = searchParams.toString();
   const response = await fetch(
-    `${API_BASE_URL}/api/trails${queryString ? `?${queryString}` : ""}`
+    `${buildApiUrl("/trails")}${queryString ? `?${queryString}` : ""}`
   );
 
   if (!response.ok) {
@@ -47,7 +47,7 @@ export const fetchTrails = async (
 };
 
 export const fetchDifficultyLevels = async (): Promise<DifficultyLevel[]> => {
-  const response = await fetch(`${API_BASE_URL}/api/difficulty-levels`);
+  const response = await fetch(buildApiUrl("/difficulty-levels"));
 
   if (!response.ok) {
     throw new Error("Failed to fetch difficulty levels");
@@ -61,7 +61,7 @@ export const createTrail = async (
 ): Promise<Trail> => {
   const authToken = getAuthToken();
 
-  const response = await fetch(`${API_BASE_URL}/api/trails`, {
+  const response = await fetch(buildApiUrl("/trails"), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -78,7 +78,7 @@ export const createTrail = async (
 };
 
 export const fetchTrailDetails = async (id: number): Promise<TrailDetails> => {
-  const response = await fetch(`${API_BASE_URL}/api/trails/${id}`);
+  const response = await fetch(buildApiUrl(`/trails/${id}`));
 
   if (!response.ok) {
     throw new Error(

@@ -1,5 +1,5 @@
 import { getAuthToken } from "../auth/session";
-import { API_BASE_URL, readErrorMessage } from "./client";
+import { buildApiUrl, readErrorMessage } from "./client";
 
 export interface CreateCommentPayload {
   trailId: number;
@@ -17,7 +17,7 @@ export const createComment = async (
   const authToken = getAuthToken();
 
   const response = await fetch(
-    `${API_BASE_URL}/api/trails/${payload.trailId}/comments`,
+    buildApiUrl(`/trails/${payload.trailId}/comments`),
     {
       method: "POST",
       headers: {

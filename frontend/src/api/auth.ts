@@ -1,5 +1,5 @@
 import type { AuthUser } from "../types/auth";
-import { API_BASE_URL, readErrorMessage } from "./client";
+import { buildApiUrl, readErrorMessage } from "./client";
 
 export interface RegisterPayload {
   username: string;
@@ -20,7 +20,7 @@ export interface LoginResponse {
 export const registerUser = async (
   payload: RegisterPayload
 ): Promise<AuthUser> => {
-  const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
+  const response = await fetch(buildApiUrl("/auth/register"), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -40,7 +40,7 @@ export const registerUser = async (
 export const loginUser = async (
   payload: LoginPayload
 ): Promise<LoginResponse> => {
-  const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+  const response = await fetch(buildApiUrl("/auth/login"), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

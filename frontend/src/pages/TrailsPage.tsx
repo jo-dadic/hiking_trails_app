@@ -143,7 +143,7 @@ const TrailsPage = () => {
     <div className="page-card">
       <Title level={2}>All Trails</Title>
       <Paragraph>
-        Explore the latest hiking trails added to the app. test
+        Explore the latest hiking trails added to the app. test?
       </Paragraph>
 
       {isDifficultyLevelsError && (

@@ -214,7 +214,7 @@ npm run dev
 
 Vite will start the frontend dev server, usually on `http://localhost:5173`.
 
-The frontend API client is currently configured to call `http://localhost:5000` in [frontend/src/api/client.ts](frontend/src/api/client.ts), so the backend should be running on that port during local development.
+During local development, the frontend calls `/api` and the Vite dev server proxies those requests to `http://localhost:5000`, so the backend should be running on that port.
 
 ## Main Architecture
 
@@ -280,5 +280,5 @@ Relationships:
 ## Development Notes
 
 - Backend uses camelCase in the API contract even though the PostgreSQL schema uses snake_case columns.
-- The frontend defaults to `http://localhost:5000` for local development and uses a Docker build-time API URL when built in containers.
+- The frontend defaults to `/api` and relies on the Vite dev proxy for local development. When built for containers, it can use a Docker build-time API URL.
 - The backend health check can be used to confirm API and database connectivity.
