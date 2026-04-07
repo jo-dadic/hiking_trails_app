@@ -1,31 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-  Alert,
-  Button,
-  Flex,
-  Form,
-  List,
-  Select,
-  Space,
-  Spin,
-  Typography,
-} from "antd";
-import { useEffect, useMemo } from "react";
+import { Alert, Flex, List, Spin, Typography } from "antd";
+import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { fetchDifficultyLevels, fetchTrails } from "../api/trails";
 import TrailCard from "../components/TrailCard";
+import TrailFilters, {
+  type TrailFiltersFormValues,
+} from "../components/TrailFilters";
 import type { DifficultyLevel, Trail } from "../types/trail";
 
 const { Paragraph, Title } = Typography;
 
 const FILTER_BUCKET_VALUES = new Set(["short", "medium", "long"]);
-
-interface TrailFiltersFormValues {
-  difficulty?: string;
-  duration?: "short" | "medium" | "long";
-  distance?: "short" | "medium" | "long";
-}
 
 const readFiltersFromSearchParams = (
   searchParams: URLSearchParams
@@ -46,16 +33,11 @@ const readFiltersFromSearchParams = (
 };
 
 const TrailsPage = () => {
-  const [form] = Form.useForm<TrailFiltersFormValues>();
   const [searchParams, setSearchParams] = useSearchParams();
   const appliedFilters = useMemo(
     () => readFiltersFromSearchParams(searchParams),
     [searchParams]
   );
-
-  useEffect(() => {
-    form.setFieldsValue(appliedFilters);
-  }, [appliedFilters, form]);
 
   const {
     data: trails = [],
@@ -76,17 +58,6 @@ const TrailsPage = () => {
     queryFn: fetchDifficultyLevels,
   });
 
-  const difficultyOptions = difficultyLevels.map((difficultyLevel) => ({
-    value: difficultyLevel.code,
-    label: difficultyLevel.label,
-  }));
-
-  const bucketOptions = [
-    { value: "short", label: "Short" },
-    { value: "medium", label: "Medium" },
-    { value: "long", label: "Long" },
-  ];
-
   const handleSearch = (values: TrailFiltersFormValues) => {
     const nextSearchParams = new URLSearchParams();
 
@@ -106,11 +77,6 @@ const TrailsPage = () => {
   };
 
   const handleReset = () => {
-    form.setFieldsValue({
-      difficulty: undefined,
-      duration: undefined,
-      distance: undefined,
-    });
     setSearchParams({});
   };
 
@@ -156,53 +122,12 @@ const TrailsPage = () => {
         />
       )}
 
-      <Form
-        form={form}
-        layout="vertical"
-        className="trails-filters-form"
-        onFinish={handleSearch}
-      >
-        <div className="trails-filters-grid">
-          <Form.Item label="Difficulty" name="difficulty">
-            <Select
-              placeholder="All difficulties"
-              allowClear
-              options={difficultyOptions}
-            />
-          </Form.Item>
-
-          <Form.Item label="Duration" name="duration">
-            <Select
-              placeholder="All durations"
-              allowClear
-              options={bucketOptions}
-            />
-          </Form.Item>
-
-          <Form.Item label="Distance" name="distance">
-            <Select
-              placeholder="All distances"
-              allowClear
-              options={bucketOptions}
-            />
-          </Form.Item>
-        </div>
-
-        <Form.Item className="trails-filters-actions">
-          <Space size="middle">
-            <Button
-              type="primary"
-              htmlType="submit"
-              className="trails-search-button"
-            >
-              Search
-            </Button>
-            <Button htmlType="button" onClick={handleReset}>
-              Reset
-            </Button>
-          </Space>
-        </Form.Item>
-      </Form>
+      <TrailFilters
+        appliedFilters={appliedFilters}
+        difficultyLevels={difficultyLevels}
+        onSearch={handleSearch}
+        onReset={handleReset}
+      />
 
       <List
         className="trails-list"
