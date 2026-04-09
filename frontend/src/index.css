@@ -349,6 +349,19 @@ body {
 
 .add-comment-button {
   align-self: flex-start;
+  background: #c8d8a8 !important;
+  border-color: #c8d8a8 !important;
+  color: #182c25 !important;
+  font-weight: 600;
+}
+
+.add-comment-button.ant-btn-primary:hover,
+.add-comment-button.ant-btn-primary:focus,
+.add-comment-button.ant-btn-primary:active {
+  background: #d6e4b8 !important;
+  border-color: #d6e4b8 !important;
+  color: #182c25 !important;
+  box-shadow: none;
 }
 
 .trails-list .ant-list-items {
