@@ -113,6 +113,8 @@ build_backend_image:
 deploy:
   stage: deploy
   image: alpine:latest
+  when: manual
+  allow_failure: true
   rules:
     - if: $CI_COMMIT_BRANCH == "development"
   needs:
