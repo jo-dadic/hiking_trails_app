@@ -61,7 +61,7 @@ docker compose up -d
 This starts PostgreSQL with:
 
 - host: `localhost`
-- port: `5433`
+- port: `55433`
 - database: `hiking_db`
 - user: `hiking_user`
 - password: `hiking_password`
@@ -75,7 +75,7 @@ Create `backend/.env` with:
 ```env
 PORT=5000
 DB_HOST=localhost
-DB_PORT=5433
+DB_PORT=55433
 DB_USER=hiking_user
 DB_PASSWORD=hiking_password
 DB_NAME=hiking_db
@@ -89,7 +89,7 @@ Run the SQL from [backend/schema.sql](backend/schema.sql) against your PostgreSQ
 Example with `psql`:
 
 ```bash
-psql -h localhost -p 5433 -U hiking_user -d hiking_db -f backend/schema.sql
+psql -h localhost -p 55433 -U hiking_user -d hiking_db -f backend/schema.sql
 ```
 
 This creates the `users`, `difficulty_levels`, `trails`, and `comments` tables and seeds the difficulty levels.
@@ -171,7 +171,7 @@ After startup:
 
 - frontend: `http://localhost:3000`
 - backend: `http://localhost:5001`
-- postgres: `localhost:5433`
+- postgres: `localhost:55433`
 
 What Docker does automatically:
 
