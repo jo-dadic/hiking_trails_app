@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:trail_book_flutter_app/features/trails/trail.dart';
+import 'package:frontend_flutter/features/trails/trail.dart';
 
 void main() {
   test('creates a trail from json', () {

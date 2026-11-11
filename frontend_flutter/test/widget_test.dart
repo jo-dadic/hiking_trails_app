@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:trail_book_flutter_app/app.dart';
+import 'package:frontend_flutter/app.dart';
 
 void main() {
   testWidgets('shows app shell', (WidgetTester tester) async {

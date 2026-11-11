@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import 'trail.dart';
+import 'trails_repository.dart';
 
 class AddTrailScreen extends StatefulWidget {
-  const AddTrailScreen({super.key});
+  const AddTrailScreen({super.key, required this.repository});
+
+  final TrailsRepository repository;
 
   @override
   State<AddTrailScreen> createState() => _AddTrailScreenState();
@@ -49,7 +53,8 @@ class _AddTrailScreenState extends State<AddTrailScreen> {
       description: _descriptionController.text.trim(),
     );
 
-    Navigator.pop(context, trail);
+    widget.repository.addTrail(trail);
+    context.go('/');
   }
 
   @override
