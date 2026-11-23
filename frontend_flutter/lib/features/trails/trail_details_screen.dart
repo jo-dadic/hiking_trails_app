@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
-import 'trail.dart';
+import 'trail_details.dart';
+import 'difficulty_level.dart';
 import 'trail_info_item.dart';
 
 class TrailDetailsScreen extends StatelessWidget {
-  const TrailDetailsScreen({super.key, required this.trail});
+  const TrailDetailsScreen({super.key, required this.trail, this.difficulty});
 
-  final Trail trail;
+  final TrailDetails trail;
+  final DifficultyLevel? difficulty;
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +33,15 @@ class TrailDetailsScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Trail information', style: textTheme.titleMedium),
+                  if (trail.author != null)
+                    TrailInfoItem(label: 'Author', value: trail.author!),
+                  if (trail.createdAt != null)
+                    TrailInfoItem(
+                      label: 'Created',
+                      value: MaterialLocalizations.of(
+                        context,
+                      ).formatMediumDate(trail.createdAt!.toLocal()),
+                    ),
                   const SizedBox(height: 14),
                   TrailInfoItem(label: 'Location', value: trail.location),
                   TrailInfoItem(
@@ -43,11 +54,13 @@ class TrailDetailsScreen extends StatelessWidget {
                   ),
                   TrailInfoItem(
                     label: 'Elevation gain',
-                    value: '${trail.elevationGainMeters} m',
+                    value: trail.elevationGainMeters == null
+                        ? 'Unknown'
+                        : '${trail.elevationGainMeters} m',
                   ),
                   TrailInfoItem(
                     label: 'Difficulty',
-                    value: trail.difficulty.name,
+                    value: difficulty?.label ?? 'Unknown',
                     showBottomSpacing: false,
                   ),
                 ],
@@ -60,7 +73,7 @@ class TrailDetailsScreen extends StatelessWidget {
               padding: const EdgeInsets.all(18),
               child: TrailInfoItem(
                 label: 'Description',
-                value: trail.description,
+                value: trail.description ?? '',
                 showBottomSpacing: false,
               ),
             ),

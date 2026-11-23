@@ -110,6 +110,9 @@ class _TrailsScreenState extends State<TrailsScreen> {
                 },
                 child: TrailCard(
                   trail: trail,
+                  difficulty: widget.repository.difficultyById(
+                    trail.difficultyId,
+                  ),
                   onTap: () {
                     context.go('/trails/${trail.id}');
                   },

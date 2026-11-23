@@ -1,26 +1,35 @@
 import 'package:flutter/material.dart';
 
 import 'trail.dart';
+import 'difficulty_level.dart';
 
 class TrailCard extends StatelessWidget {
-  const TrailCard({super.key, required this.trail, required this.onTap});
+  const TrailCard({
+    super.key,
+    required this.trail,
+    required this.onTap,
+    this.difficulty,
+  });
 
   final Trail trail;
+  final DifficultyLevel? difficulty;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final difficultyBackgroundColor = switch (trail.difficulty) {
-      TrailDifficulty.easy => const Color(0xFFE0F2E4),
-      TrailDifficulty.moderate => const Color(0xFFFFE8CC),
-      TrailDifficulty.hard => const Color(0xFFFFD8D6),
+    final difficultyBackgroundColor = switch (difficulty?.code) {
+      'easy' => const Color(0xFFE0F2E4),
+      'medium' => const Color(0xFFFFE8CC),
+      'hard' => const Color(0xFFFFD8D6),
+      _ => colorScheme.surfaceContainerHighest,
     };
-    final difficultyTextColor = switch (trail.difficulty) {
-      TrailDifficulty.easy => const Color(0xFF1F6B3A),
-      TrailDifficulty.moderate => const Color(0xFF9A5A00),
-      TrailDifficulty.hard => const Color(0xFFB3261E),
+    final difficultyTextColor = switch (difficulty?.code) {
+      'easy' => const Color(0xFF1F6B3A),
+      'medium' => const Color(0xFF9A5A00),
+      'hard' => const Color(0xFFB3261E),
+      _ => colorScheme.onSurface,
     };
 
     return Card(
@@ -90,7 +99,7 @@ class TrailCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
-                        trail.difficulty.name,
+                        difficulty?.label ?? 'Unknown',
                         style: textTheme.bodyMedium?.copyWith(
                           color: difficultyTextColor,
                           fontWeight: FontWeight.bold,

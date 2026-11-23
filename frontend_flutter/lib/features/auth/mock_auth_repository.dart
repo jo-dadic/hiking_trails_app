@@ -4,8 +4,13 @@ import 'auth_user.dart';
 
 class MockAuthRepository implements AuthRepository {
   final List<_MockAccount> _accounts = [
-    const _MockAccount(
-      user: AuthUser(id: 1, username: 'josipa', email: 'josipa@example.com'),
+    _MockAccount(
+      user: AuthUser(
+        id: 1,
+        username: 'josipa',
+        email: 'josipa@example.com',
+        createdAt: DateTime.utc(2026, 1, 1),
+      ),
       password: 'test123',
     ),
   ];
@@ -69,6 +74,7 @@ class MockAuthRepository implements AuthRepository {
       id: _nextUserId++,
       username: normalizedUsername,
       email: normalizedEmail,
+      createdAt: DateTime.now(),
     );
 
     _accounts.add(_MockAccount(user: user, password: password));

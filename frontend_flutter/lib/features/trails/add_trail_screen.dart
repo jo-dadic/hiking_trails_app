@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import 'trail.dart';
+import '../auth/auth_controller.dart';
+import 'new_trail.dart';
 import 'trails_repository.dart';
 
 class AddTrailScreen extends StatefulWidget {
-  const AddTrailScreen({super.key, required this.repository});
+  const AddTrailScreen({
+    super.key,
+    required this.repository,
+    required this.authController,
+  });
 
   final TrailsRepository repository;
+  final AuthController authController;
 
   @override
   State<AddTrailScreen> createState() => _AddTrailScreenState();
@@ -22,7 +28,7 @@ class _AddTrailScreenState extends State<AddTrailScreen> {
   final _elevationGainController = TextEditingController();
   final _descriptionController = TextEditingController();
 
-  TrailDifficulty _difficulty = TrailDifficulty.easy;
+  int? _difficultyId;
 
   @override
   void dispose() {
@@ -42,18 +48,23 @@ class _AddTrailScreenState extends State<AddTrailScreen> {
       return;
     }
 
-    final trail = Trail(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
+    final trail = NewTrail(
       name: _nameController.text.trim(),
       location: _locationController.text.trim(),
       distanceKm: double.parse(_distanceController.text),
       durationMinutes: int.parse(_durationController.text),
-      elevationGainMeters: int.parse(_elevationGainController.text),
-      difficulty: _difficulty,
-      description: _descriptionController.text.trim(),
+      elevationGainMeters: int.tryParse(_elevationGainController.text.trim()),
+      difficultyId:
+          _difficultyId ?? widget.repository.difficultyLevels.first.id,
+      description: _descriptionController.text.trim().isEmpty
+          ? null
+          : _descriptionController.text.trim(),
     );
 
-    widget.repository.addTrail(trail);
+    widget.repository.addTrail(
+      trail,
+      author: widget.authController.user?.username,
+    );
     context.go('/');
   }
 
@@ -71,6 +82,7 @@ class _AddTrailScreenState extends State<AddTrailScreen> {
             TextFormField(
               controller: _nameController,
               decoration: const InputDecoration(labelText: 'Name'),
+              maxLength: 150,
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
                   return 'Name is required';
@@ -83,6 +95,7 @@ class _AddTrailScreenState extends State<AddTrailScreen> {
             TextFormField(
               controller: _locationController,
               decoration: const InputDecoration(labelText: 'Location'),
+              maxLength: 255,
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
                   return 'Location is required';
@@ -99,8 +112,11 @@ class _AddTrailScreenState extends State<AddTrailScreen> {
               validator: (value) {
                 final distance = double.tryParse(value ?? '');
 
-                if (distance == null || distance <= 0) {
-                  return 'Enter a distance greater than 0';
+                if (distance == null ||
+                    !distance.isFinite ||
+                    distance <= 0 ||
+                    distance > 9999.99) {
+                  return 'Enter a distance greater than 0 and at most 9999.99 km';
                 }
 
                 return null;
@@ -116,7 +132,9 @@ class _AddTrailScreenState extends State<AddTrailScreen> {
               validator: (value) {
                 final duration = int.tryParse(value ?? '');
 
-                if (duration == null || duration <= 0) {
+                if (duration == null ||
+                    duration <= 0 ||
+                    duration > 2147483647) {
                   return 'Enter duration in minutes';
                 }
 
@@ -131,9 +149,12 @@ class _AddTrailScreenState extends State<AddTrailScreen> {
               ),
               keyboardType: TextInputType.number,
               validator: (value) {
-                final elevationGain = int.tryParse(value ?? '');
+                if (value == null || value.trim().isEmpty) return null;
+                final elevationGain = int.tryParse(value);
 
-                if (elevationGain == null || elevationGain < 0) {
+                if (elevationGain == null ||
+                    elevationGain < 0 ||
+                    elevationGain > 2147483647) {
                   return 'Enter elevation gain';
                 }
 
@@ -141,14 +162,15 @@ class _AddTrailScreenState extends State<AddTrailScreen> {
               },
             ),
             const SizedBox(height: 14),
-            DropdownButtonFormField<TrailDifficulty>(
-              initialValue: _difficulty,
+            DropdownButtonFormField<int>(
+              initialValue:
+                  _difficultyId ?? widget.repository.difficultyLevels.first.id,
               decoration: const InputDecoration(labelText: 'Difficulty'),
               iconEnabledColor: colorScheme.primary,
-              items: TrailDifficulty.values.map((difficulty) {
+              items: widget.repository.difficultyLevels.map((difficulty) {
                 return DropdownMenuItem(
-                  value: difficulty,
-                  child: Text(difficulty.name),
+                  value: difficulty.id,
+                  child: Text(difficulty.label),
                 );
               }).toList(),
               onChanged: (value) {
@@ -158,7 +180,7 @@ class _AddTrailScreenState extends State<AddTrailScreen> {
 
                 setState(() {
                   // setState kaže Flutteru da ponovno izgradi (ovaj) widget, jer se stanje promijenilo
-                  _difficulty = value;
+                  _difficultyId = value;
                 });
               },
             ),
@@ -167,13 +189,6 @@ class _AddTrailScreenState extends State<AddTrailScreen> {
               controller: _descriptionController,
               decoration: const InputDecoration(labelText: 'Description'),
               maxLines: 4,
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Description is required';
-                }
-
-                return null;
-              },
             ),
             const SizedBox(height: 28),
             SizedBox(

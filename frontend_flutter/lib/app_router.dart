@@ -42,13 +42,16 @@ GoRouter createAppRouter(
           ),
           GoRoute(
             path: 'trails/new',
-            builder: (context, state) => AddTrailScreen(repository: repository),
+            builder: (context, state) => AddTrailScreen(
+              repository: repository,
+              authController: authController,
+            ),
           ),
           GoRoute(
             path: 'trails/:id',
             builder: (context, state) {
               final id = state.pathParameters['id']!;
-              final trail = repository.findById(id);
+              final trail = repository.findById(int.tryParse(id) ?? -1);
 
               if (trail == null) {
                 return Scaffold(
@@ -57,7 +60,10 @@ GoRouter createAppRouter(
                 );
               }
 
-              return TrailDetailsScreen(trail: trail);
+              return TrailDetailsScreen(
+                trail: trail,
+                difficulty: repository.difficultyById(trail.difficultyId),
+              );
             },
           ),
         ],
