@@ -116,6 +116,7 @@ export const createNewTrailController = async (
     distanceKm,
     durationMinutes,
     description,
+    elevationGainMeters,
   } = req.body;
 
   const userId = req.authUser?.userId;
@@ -127,7 +128,7 @@ export const createNewTrailController = async (
     distanceKm > 0;
   const hasValidDurationMinutes =
     typeof durationMinutes === "number" &&
-    Number.isFinite(durationMinutes) &&
+    Number.isInteger(durationMinutes) &&
     durationMinutes > 0;
 
   if (!userId || !username) {
@@ -148,10 +149,33 @@ export const createNewTrailController = async (
     });
   }
 
-  if (!hasValidDistanceKm || !hasValidDurationMinutes) {
+  if (
+    !hasValidDistanceKm ||
+    distanceKm > 9999.99 ||
+    !hasValidDurationMinutes ||
+    durationMinutes > 2147483647
+  ) {
     return res.status(400).json({
-      message: "Distance and duration must be positive numbers",
+      message:
+        "Distance must be between 0 and 9999.99 km; duration must be a positive integer within the supported range",
     });
+  }
+
+  if (
+    trailName.length > 150 ||
+    typeof location !== "string" ||
+    !location.trim() ||
+    location.trim().length > 255 ||
+    !Number.isInteger(difficultyId) ||
+    difficultyId <= 0 ||
+    difficultyId > 2147483647 ||
+    (description != null && typeof description !== "string") ||
+    (elevationGainMeters != null &&
+      (!Number.isInteger(elevationGainMeters) ||
+        elevationGainMeters < 0 ||
+        elevationGainMeters > 2147483647))
+  ) {
+    return res.status(400).json({ message: "Invalid trail fields" });
   }
 
   try {
@@ -159,11 +183,12 @@ export const createNewTrailController = async (
       userId,
       username,
       trailName,
-      location,
+      location: location.trim(),
       difficultyId,
       distanceKm,
       durationMinutes,
-      description,
+      description: description ?? null,
+      elevationGainMeters: elevationGainMeters ?? null,
     });
 
     if (!newTrail) {

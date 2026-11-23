@@ -39,9 +39,11 @@ export const getAllTrails = async ({
           t.id,
           t.name,
           t.location,
-          t.distance_km AS "distanceKm",
+          t.distance_km::double precision AS "distanceKm",
           t.duration_minutes AS "durationMinutes",
           dl.label AS difficulty,
+        t.difficulty_id AS "difficultyId",
+        t.elevation_gain_meters AS "elevationGainMeters",
           u.username AS author,
           t.created_at AS "createdAt"
         FROM trails t
@@ -65,9 +67,11 @@ export const getTrailById = async (
         t.id,
         t.name,
         t.location,
-        t.distance_km AS "distanceKm",
+        t.distance_km::double precision AS "distanceKm",
         t.duration_minutes AS "durationMinutes",
         dl.label AS difficulty,
+          t.difficulty_id AS "difficultyId",
+          t.elevation_gain_meters AS "elevationGainMeters",
         u.username AS author,
         t.description,
         t.created_at AS "createdAt"
@@ -102,7 +106,7 @@ export const getTrailById = async (
 
   return {
     ...trail,
-    description: trail.description ?? "",
+    description: trail.description,
     comments: commentsResult.rows,
   };
 };
@@ -143,6 +147,7 @@ export const createTrailComment = async ({
 
 export const createNewTrail = async ({
   difficultyId,
+  elevationGainMeters,
   distanceKm,
   description,
   durationMinutes,
@@ -173,10 +178,11 @@ export const createNewTrail = async ({
           difficulty_id,
           distance_km,
           duration_minutes,
-          description
+          description,
+          elevation_gain_meters
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7)
-        RETURNING id, user_id, name, location, difficulty_id, distance_km, duration_minutes, description, created_at
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+        RETURNING id, user_id, name, location, difficulty_id, distance_km::double precision AS distance_km, duration_minutes, description, elevation_gain_meters, created_at
       `,
     [
       userId,
@@ -186,6 +192,7 @@ export const createNewTrail = async ({
       distanceKm,
       durationMinutes,
       description ?? null,
+      elevationGainMeters,
     ]
   );
 
@@ -197,7 +204,9 @@ export const createNewTrail = async ({
     location: newTrail.location,
     distanceKm: newTrail.distance_km,
     durationMinutes: newTrail.duration_minutes,
-    difficulty: difficultyResult.rows[0]?.label ?? null,
+    difficulty: difficultyResult.rows[0].label,
+    difficultyId: newTrail.difficulty_id,
+    elevationGainMeters: newTrail.elevation_gain_meters,
     author: username,
     createdAt: newTrail.created_at,
   };

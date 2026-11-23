@@ -4,13 +4,15 @@ type Trail = {
   location: string;
   distanceKm: number;
   durationMinutes: number;
+  difficultyId: number;
   difficulty: string;
+  elevationGainMeters: number | null;
   author: string | null;
-  createdAt: string;
+  createdAt: string | null;
 };
 
 type TrailDetails = Trail & {
-  description: string;
+  description: string | null;
   comments: TrailComment[];
 };
 
@@ -21,7 +23,7 @@ type GetTrailsFilters = {
 };
 
 type NewTrailRequest = {
-  userId?: number;
+  userId: number;
   username: string;
   trailName: string;
   location: string;
@@ -29,13 +31,14 @@ type NewTrailRequest = {
   distanceKm: number;
   durationMinutes: number;
   description: string | null;
+  elevationGainMeters: number | null;
 };
 
 type TrailComment = {
   id: number;
   author: string;
   content: string;
-  createdAt: string;
+  createdAt: string | null;
 };
 
 type NewCommentRequest = {
