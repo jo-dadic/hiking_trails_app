@@ -4,11 +4,17 @@ import 'package:go_router/go_router.dart';
 import 'trails_repository.dart';
 import 'trail.dart';
 import 'trail_card.dart';
+import '../auth/auth_controller.dart';
 
 class TrailsScreen extends StatefulWidget {
-  const TrailsScreen({super.key, required this.repository});
+  const TrailsScreen({
+    super.key,
+    required this.repository,
+    required this.authController,
+  });
 
   final TrailsRepository repository;
+  final AuthController authController;
 
   @override
   State<TrailsScreen> createState() => _TrailsScreenState();
@@ -56,16 +62,29 @@ class _TrailsScreenState extends State<TrailsScreen> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: widget.repository,
+      listenable: Listenable.merge([widget.repository, widget.authController]),
       builder: (context, child) {
         return Scaffold(
           appBar: AppBar(
-            title: const Text('TrailBook'),
+            title: const Text('Hiking Trails App'),
             actions: [
-              IconButton(
-                onPressed: _openAddTrailScreen,
-                icon: const Icon(Icons.add),
-              ),
+              if (widget.authController.isLoggedIn)
+                IconButton(
+                  onPressed: _openAddTrailScreen,
+                  tooltip: 'Add trail',
+                  icon: const Icon(Icons.add),
+                )
+              else
+                TextButton.icon(
+                  onPressed: () {
+                    context.go('/login');
+                  },
+                  style: TextButton.styleFrom(
+                    foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                  ),
+                  icon: const Icon(Icons.login),
+                  label: const Text('Login'),
+                ),
             ],
           ),
           body: ListView.builder(
