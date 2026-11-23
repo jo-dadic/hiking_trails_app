@@ -20,6 +20,7 @@ CREATE TABLE trails (
   difficulty_id INTEGER NOT NULL REFERENCES difficulty_levels(id),
   distance_km NUMERIC(6, 2) NOT NULL,
   duration_minutes INTEGER NOT NULL,
+  elevation_gain_meters INTEGER CHECK (elevation_gain_meters >= 0),
   description TEXT,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

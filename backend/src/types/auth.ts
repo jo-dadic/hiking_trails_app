@@ -2,6 +2,7 @@ export type AuthUser = {
   id: number;
   username: string;
   email: string;
+  createdAt: string | null;
 };
 
 export type RegisterUserInput = {
@@ -13,9 +14,7 @@ export type RegisterUserInput = {
 export type RegisterUserResult =
   | {
       status: "created";
-      user: AuthUser & {
-        createdAt: string;
-      };
+      user: AuthUser;
     }
   | {
       status: "username_taken" | "email_taken";

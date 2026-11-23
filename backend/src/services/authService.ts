@@ -56,7 +56,7 @@ export const loginUser = async ({
 }: LoginUserInput): Promise<LoginUserResult> => {
   const result = await pool.query(
     `
-      SELECT id, username, email, password_hash
+      SELECT id, username, email, password_hash, created_at AS "createdAt"
       FROM users
       WHERE LOWER(email) = LOWER($1) OR LOWER(username) = LOWER($1)
     `,
@@ -92,6 +92,7 @@ export const loginUser = async ({
         id: user.id,
         username: user.username,
         email: user.email,
+        createdAt: user.createdAt,
       },
     },
   };
