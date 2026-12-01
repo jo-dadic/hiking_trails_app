@@ -1,6 +1,19 @@
-# trail_book_flutter_app
+# Flutter frontend
 
-A new Flutter project.
+Flutter aplikacija za planinarske staze.
+
+Prvi korak povezivanja s backendom i objašnjenja Darta/Fluttera:
+[Vodič kroz API klijent](docs/backend_step_1.md).
+
+Brza provjera iz ove mape (backend i baza moraju biti pokrenuti):
+
+```powershell
+flutter pub get
+dart run tool/check_backend.dart
+```
+
+Zadani API URL: `http://localhost:5001/api` (Docker backend).
+Flutter ekrani zasad još koriste mock podatke.
 
 ## Getting Started
 
